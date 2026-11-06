@@ -137,8 +137,8 @@ func liveDetail(t *testing.T, src any, p job.Posting) {
 		t.Errorf("Detail(%s): empty Description", p.SourceJobID)
 		return
 	}
-	t.Logf("detail: %d chars | %q | %s | posted %s",
-		len(d.Description), d.Location, d.URL, d.PostedAt.Format(time.DateOnly))
+	t.Logf("detail: %d chars | %q | %s | posted %s | salary %q",
+		len(d.Description), d.Location, d.URL, d.PostedAt.Format(time.DateOnly), d.Salary.Display())
 }
 
 // liveSkip parses the comma-separated LIVE_SKIP value.
