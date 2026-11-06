@@ -103,9 +103,11 @@ func (w *workday) Detail(ctx context.Context, p job.Posting) (job.Posting, error
 	}
 	var resp struct {
 		JobPostingInfo struct {
-			JobDescription string `json:"jobDescription"`
-			StartDate      string `json:"startDate"`
-			ExternalURL    string `json:"externalUrl"`
+			JobDescription      string   `json:"jobDescription"`
+			StartDate           string   `json:"startDate"`
+			ExternalURL         string   `json:"externalUrl"`
+			Location            string   `json:"location"`
+			AdditionalLocations []string `json:"additionalLocations"`
 		} `json:"jobPostingInfo"`
 	}
 	if err := json.Unmarshal(body, &resp); err != nil {
@@ -116,6 +118,10 @@ func (w *workday) Detail(ctx context.Context, p job.Posting) (job.Posting, error
 	p.PostedAt = job.ParseTime(info.StartDate)
 	if info.ExternalURL != "" {
 		p.URL = info.ExternalURL
+	}
+	// The list says only "3 Locations" for a multi-location posting.
+	if info.Location != "" {
+		p.Location = strings.Join(append([]string{info.Location}, info.AdditionalLocations...), "; ")
 	}
 	return p, nil
 }
