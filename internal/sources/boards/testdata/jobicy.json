@@ -1,1 +1,5 @@
-{"jobs":[{"id":3001,"url":"https://jobicy.com/jobs/3001-go-dev","jobTitle":"Golang Developer","companyName":"Cobalt","jobGeo":"Anywhere","jobDescription":"<ul><li>Ship Go</li></ul>","pubDate":"2026-10-31 12:30:00","annualSalaryMin":70000,"annualSalaryMax":95000,"salaryCurrency":"EUR"}]}
+{"success":true,"jobCount":3,"jobs":[
+{"id":3001,"url":"https://jobicy.com/jobs/3001-go-dev","jobSlug":"3001-go-dev","jobTitle":"Golang Developer","companyName":"Cobalt","jobIndustry":["Programming"],"jobType":["Full-Time"],"jobGeo":"Anywhere","jobLevel":"Senior","jobDescription":"<ul><li>Ship Go</li></ul>","pubDate":"2026-10-31T12:30:00+00:00","salaryMin":70000,"salaryMax":95000,"salaryCurrency":"EUR","salaryPeriod":"yearly"},
+{"id":3002,"url":"https://jobicy.com/jobs/3002-sre","jobSlug":"3002-sre","jobTitle":"SRE","companyName":"Dune","jobIndustry":["DevOps & Infrastructure"],"jobType":["Full-Time"],"jobGeo":"USA","jobLevel":"Any","jobDescription":"Keep it up","pubDate":"2026-10-30T08:00:00+00:00","salaryMin":150000,"salaryMax":null,"salaryCurrency":"USD","salaryPeriod":"yearly"},
+{"id":3003,"url":"https://jobicy.com/jobs/3003-dev","jobSlug":"3003-dev","jobTitle":"Developer","companyName":"Ember","jobIndustry":["Programming"],"jobType":["Contract"],"jobGeo":"Europe","jobLevel":"Any","jobDescription":"Code","pubDate":"2026-10-29T08:00:00+00:00"}
+]}

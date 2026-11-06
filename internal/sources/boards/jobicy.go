@@ -31,9 +31,10 @@ func (j jobicy) Fetch(ctx context.Context, _ time.Time) ([]job.Posting, error) {
 			JobGeo         string             `json:"jobGeo"`
 			JobDescription string             `json:"jobDescription"`
 			PubDate        string             `json:"pubDate"`
-			SalaryMin      float64            `json:"annualSalaryMin"`
-			SalaryMax      float64            `json:"annualSalaryMax"`
+			SalaryMin      float64            `json:"salaryMin"`
+			SalaryMax      float64            `json:"salaryMax"`
 			SalaryCurrency string             `json:"salaryCurrency"`
+			SalaryPeriod   string             `json:"salaryPeriod"`
 		} `json:"jobs"`
 	}
 	if err := json.Unmarshal(body, &resp); err != nil {
@@ -48,7 +49,8 @@ func (j jobicy) Fetch(ctx context.Context, _ time.Time) ([]job.Posting, error) {
 			PostedAt:    job.ParseTime(it.PubDate),
 		}
 		if it.SalaryMin > 0 || it.SalaryMax > 0 {
-			p.Salary = job.Salary{Min: it.SalaryMin, Max: it.SalaryMax, Currency: it.SalaryCurrency, Period: "year"}
+			p.Salary = job.Salary{Min: it.SalaryMin, Max: it.SalaryMax, Currency: it.SalaryCurrency,
+				Period: salaryPeriod(it.SalaryPeriod)}
 		}
 		out = append(out, p)
 	}
