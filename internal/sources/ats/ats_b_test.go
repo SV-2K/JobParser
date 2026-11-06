@@ -125,6 +125,32 @@ func TestRecruiteeFetch(t *testing.T) {
 	}
 }
 
+// TestRecruiteeStringSalaries: string, null and empty salary values must not
+// fail the company; a non-numeric string is kept as Text, never a number.
+func TestRecruiteeStringSalaries(t *testing.T) {
+	got, _, err := fetch(t, "recruitee", "makers", map[string]string{
+		"makers.recruitee.com/api/offers/": "recruitee_strings.json",
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := map[string]job.Salary{
+		"makers/701": {Min: 55000, Max: 75000, Currency: "EUR", Period: "year"},
+		"makers/702": {},
+		"makers/703": {},
+		"makers/704": {Currency: "EUR", Period: "year", Text: "Competitive"},
+		"makers/705": {},
+	}
+	if len(got) != len(want) {
+		t.Fatalf("got %d postings, want %d", len(got), len(want))
+	}
+	for _, p := range got {
+		if w, ok := want[p.SourceJobID]; !ok || p.Salary != w {
+			t.Errorf("%s: salary = %+v, want %+v", p.SourceJobID, p.Salary, w)
+		}
+	}
+}
+
 func TestMalformedResponsesB(t *testing.T) {
 	routes := map[string]map[string]string{
 		"workable":        {"apply.workable.com/api/v1/widget/accounts/acme?details=true": "<html>oops</html>"},

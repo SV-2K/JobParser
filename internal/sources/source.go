@@ -6,6 +6,9 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"math"
+	"strconv"
+	"strings"
 	"time"
 
 	"JobParser/internal/job"
@@ -53,6 +56,41 @@ func (f *FlexString) UnmarshalJSON(b []byte) error {
 		return fmt.Errorf("flex string: %w", err)
 	}
 	*f = FlexString(n.String())
+	return nil
+}
+
+// FlexNumber decodes a JSON number that some sites send as a string. Value
+// holds the number; Raw holds a non-numeric string as sent (trimmed), so the
+// caller can show it as text instead of failing or inventing a number.
+type FlexNumber struct {
+	Value float64
+	Raw   string
+}
+
+// UnmarshalJSON accepts a JSON number, a numeric string, "", null or any
+// other string (kept in Raw). Other JSON types are an error.
+func (f *FlexNumber) UnmarshalJSON(b []byte) error {
+	*f = FlexNumber{}
+	b = bytes.TrimSpace(b)
+	if string(b) == "null" {
+		return nil
+	}
+	if len(b) > 0 && b[0] == '"' {
+		var s string
+		if err := json.Unmarshal(b, &s); err != nil {
+			return err
+		}
+		s = strings.TrimSpace(s)
+		if v, err := strconv.ParseFloat(s, 64); err == nil && !math.IsNaN(v) && !math.IsInf(v, 0) {
+			f.Value = v
+		} else {
+			f.Raw = s
+		}
+		return nil
+	}
+	if err := json.Unmarshal(b, &f.Value); err != nil {
+		return fmt.Errorf("flex number: %w", err)
+	}
 	return nil
 }
 
