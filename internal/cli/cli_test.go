@@ -121,8 +121,15 @@ func TestScanLockedReturnsNil(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer unlock()
-	if _, err := run(t, cfgPath, "scan"); err != nil {
+	var out, errb bytes.Buffer
+	if err := Run(context.Background(), []string{"--config", cfgPath, "scan"}, &out, &errb); err != nil {
 		t.Fatalf("scan with lock held = %v, want nil", err)
+	}
+	if !strings.Contains(errb.String(), "another scan is running") {
+		t.Errorf("stderr = %q, want lock message", errb.String())
+	}
+	if _, err := os.Stat(filepath.Join(cfg.DataDir, "jobparser.db")); !os.IsNotExist(err) {
+		t.Errorf("jobparser.db exists after locked scan (stat err = %v); scan must lock before opening the store", err)
 	}
 }
 
