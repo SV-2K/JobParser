@@ -11,11 +11,12 @@ import (
 type constructor func(c *sources.Client, conf config.Board) sources.Source
 
 var registry = map[string]constructor{
-	"remoteok":   newRemoteOK,
-	"remotive":   newRemotive,
-	"jobicy":     newJobicy,
-	"himalayas":  newHimalayas,
-	"hackernews": newHackerNews,
+	"remoteok":    newRemoteOK,
+	"remotive":    newRemotive,
+	"jobicy":      newJobicy,
+	"himalayas":   newHimalayas,
+	"hackernews":  newHackerNews,
+	"nofluffjobs": newNoFluff,
 }
 
 // New builds the board adapter registered under name.
