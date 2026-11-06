@@ -111,7 +111,8 @@ func (s *Store) Ingest(ctx context.Context, p job.Posting, passed bool, now time
 
 	key := job.MergeKey(p.Company, p.Title, p.Location)
 	outcome := Inserted
-	if passed {
+	// A posting without a usable title (free text) has no identity to merge on.
+	if passed && job.Normalize(p.Title) != "" {
 		err = tx.QueryRowContext(ctx,
 			`SELECT id FROM jobs WHERE merge_key=? AND state<>? AND first_seen_at>=?
 			 ORDER BY first_seen_at DESC, id DESC LIMIT 1`,

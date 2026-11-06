@@ -246,6 +246,19 @@ func TestIngestValidation(t *testing.T) {
 	}
 }
 
+func TestEmptyTitleNeverMerges(t *testing.T) {
+	s := newStore(t)
+	a := p("hn", "1", "", "", "")
+	a.FreeText = true
+	b := p("hn", "2", "", "", "")
+	b.FreeText = true
+	id1, o1 := mustIngest(t, s, a, true, t0)
+	id2, o2 := mustIngest(t, s, b, true, t0.Add(time.Hour))
+	if o1 != Inserted || o2 != Inserted || id1 == id2 {
+		t.Fatalf("got (%d,%v) (%d,%v)", id1, o1, id2, o2)
+	}
+}
+
 func TestPragmasOnEveryConnection(t *testing.T) {
 	s := newStore(t)
 	ctx := context.Background()
