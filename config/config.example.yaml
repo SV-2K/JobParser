@@ -74,11 +74,12 @@ sources:
     breezy:          {enabled: true, interval: 1h}
     workday:         {enabled: true, interval: 1h, search_text: golang}
 
-# Watched companies per careers-page system (slugs verified by probing).
+# Watched companies per careers-page system (slugs verified by
+# go test -tags live ./internal/cli/ -run TestLiveSources).
 companies:
-  greenhouse: [gitlab]
+  greenhouse: [gitlab, grafanalabs, cockroachlabs, cloudflare, elastic, mongodb, datadog, n26]
   lever: [spotify]
-  ashby: [ramp]
+  ashby: [ramp, linear, posthog, supabase]
   smartrecruiters: [BoschGroup]
   recruitee: [bunq]
   workday: [nvidia.wd5.myworkdayjobs.com/NVIDIAExternalCareerSite]
