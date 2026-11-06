@@ -1,0 +1,12 @@
+# Private / local-only files (never commit)
+config/config.yaml
+config/secrets.yaml
+data/
+bin/
+docs/*.pdf
+.superpowers/
+.idea/
+.claude/settings.local.json
+.claude/logs/
+.claude/worktrees/
+.worktrees/
