@@ -59,7 +59,7 @@ func flag() map[string]any { return map[string]any{"type": "boolean"} }
 
 func part() map[string]any {
 	return obj(map[string]any{
-		"score":  map[string]any{"type": "integer", "minimum": 0, "maximum": 100},
+		"score":  map[string]any{"type": "integer", "description": "0-100"},
 		"reason": str(),
 	}, []string{"score", "reason"})
 }

@@ -2,6 +2,7 @@ package rating
 
 import (
 	"encoding/json"
+	"fmt"
 	"strings"
 	"testing"
 
@@ -80,6 +81,31 @@ func TestResultSchema(t *testing.T) {
 	if strings.Join(got, ",") != "location,role,language" {
 		t.Errorf("kind enum: %v", got)
 	}
+}
+
+func assertNoNumericBounds(t *testing.T, path string, v any) {
+	t.Helper()
+	switch x := v.(type) {
+	case map[string]any:
+		for k, sub := range x {
+			if k == "minimum" || k == "maximum" || k == "multipleOf" {
+				t.Errorf("%s: unsupported keyword %q", path, k)
+			}
+			assertNoNumericBounds(t, path+"."+k, sub)
+		}
+	case []any:
+		for i, sub := range x {
+			assertNoNumericBounds(t, fmt.Sprintf("%s[%d]", path, i), sub)
+		}
+	}
+}
+
+func TestResultSchemaNoNumericBounds(t *testing.T) {
+	var m map[string]any
+	if err := json.Unmarshal([]byte(ResultSchema()), &m); err != nil {
+		t.Fatal(err)
+	}
+	assertNoNumericBounds(t, "$", m)
 }
 
 func TestSystemPromptRules(t *testing.T) {
