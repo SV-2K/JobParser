@@ -1,0 +1,248 @@
+// Package config loads and validates the JobParser YAML configuration.
+package config
+
+import (
+	"fmt"
+	"net"
+	"os"
+	"path/filepath"
+	"time"
+
+	"go.yaml.in/yaml/v3"
+)
+
+// Config is the full application configuration.
+type Config struct {
+	Dir         string              `yaml:"-"` // absolute dir of the loaded file
+	DataDir     string              `yaml:"data_dir"`
+	SecretsFile string              `yaml:"secrets_file"`
+	Person      Person              `yaml:"person"`
+	LLM         LLM                 `yaml:"llm"`
+	Rating      Rating              `yaml:"rating"`
+	Filter      Filter              `yaml:"filter"`
+	Server      Server              `yaml:"server"`
+	HTTP        HTTP                `yaml:"http"`
+	Sources     Sources             `yaml:"sources"`
+	Companies   map[string][]string `yaml:"companies"` // ats name -> slugs
+	Discovery   Discovery           `yaml:"discovery"`
+}
+
+type Person struct {
+	HomeCountry string `yaml:"home_country"`
+	HomeCity    string `yaml:"home_city"`
+	Role        string `yaml:"role"`
+	Resume      string `yaml:"resume"`
+	Profile     string `yaml:"profile"`
+}
+
+type LLM struct {
+	Backend    string        `yaml:"backend"`
+	Model      string        `yaml:"model"`
+	ClaudePath string        `yaml:"claude_path"`
+	Timeout    time.Duration `yaml:"timeout"`
+}
+
+type Weights struct {
+	Tech       float64 `yaml:"tech"`
+	Experience float64 `yaml:"experience"`
+	Domain     float64 `yaml:"domain"`
+}
+
+type Rating struct {
+	Weights          Weights `yaml:"weights"`
+	EnglishC1Penalty int     `yaml:"english_c1_penalty"`
+	MaxPerRun        int     `yaml:"max_per_run"`
+	MaxPerDay        int     `yaml:"max_per_day"`
+	RerateWindowDays int     `yaml:"rerate_window_days"`
+}
+
+type Filter struct {
+	Include []string `yaml:"include"`
+	Exclude []string `yaml:"exclude"`
+}
+
+type Server struct {
+	Addr string `yaml:"addr"`
+}
+
+type HTTP struct {
+	UserAgent string        `yaml:"user_agent"`
+	Timeout   time.Duration `yaml:"timeout"`
+	MaxBodyMB int           `yaml:"max_body_mb"`
+}
+
+type Sources struct {
+	Boards map[string]Board   `yaml:"boards"`
+	RSS    []Feed             `yaml:"rss"`
+	ATS    map[string]ATSConf `yaml:"ats"`
+}
+
+// Board configures a job-board adapter. An empty URL means the adapter default.
+type Board struct {
+	Enabled  bool          `yaml:"enabled"`
+	Interval time.Duration `yaml:"interval"`
+	URL      string        `yaml:"url"`
+}
+
+// Feed configures an RSS source. TitleFormat is "company: title", "free_text" or "".
+type Feed struct {
+	Name        string        `yaml:"name"`
+	URL         string        `yaml:"url"`
+	Enabled     bool          `yaml:"enabled"`
+	Interval    time.Duration `yaml:"interval"`
+	TitleFormat string        `yaml:"title_format"`
+}
+
+// ATSConf configures a careers-page system. SearchText is used by workday only.
+type ATSConf struct {
+	Enabled    bool          `yaml:"enabled"`
+	Interval   time.Duration `yaml:"interval"`
+	SearchText string        `yaml:"search_text"`
+}
+
+type Discovery struct {
+	Enabled        bool          `yaml:"enabled"`
+	Interval       time.Duration `yaml:"interval"`
+	QuietAfterDays int           `yaml:"quiet_after_days"`
+	QuietInterval  time.Duration `yaml:"quiet_interval"`
+}
+
+// minRemotiveInterval is Remotive's documented rate limit.
+const minRemotiveInterval = 6 * time.Hour
+
+// Default returns the built-in configuration.
+func Default() Config {
+	boards := map[string]Board{}
+	for _, name := range []string{
+		"remoteok", "remotive", "jobicy", "himalayas", "workingnomads",
+		"arbeitnow", "landingjobs", "nofluffjobs", "hackernews", "themuse",
+	} {
+		boards[name] = Board{Enabled: true, Interval: time.Hour}
+	}
+	boards["remotive"] = Board{Enabled: true, Interval: 6 * time.Hour}
+	boards["hackernews"] = Board{Enabled: true, Interval: 6 * time.Hour}
+	boards["themuse"] = Board{Enabled: false, Interval: 6 * time.Hour}
+
+	feed := func(name, url, format string) Feed {
+		return Feed{Name: name, URL: url, Enabled: true, Interval: time.Hour, TitleFormat: format}
+	}
+	ats := map[string]ATSConf{}
+	for _, name := range []string{
+		"greenhouse", "lever", "ashby", "workable", "smartrecruiters",
+		"recruitee", "personio", "breezy", "workday",
+	} {
+		ats[name] = ATSConf{Enabled: true, Interval: time.Hour}
+	}
+	ats["workday"] = ATSConf{Enabled: true, Interval: time.Hour, SearchText: "golang"}
+
+	return Config{
+		DataDir:     "data",
+		SecretsFile: "secrets.yaml",
+		Person:      Person{Role: "backend"},
+		LLM:         LLM{Backend: "claude-cli", Model: "haiku", ClaudePath: "claude", Timeout: 2 * time.Minute},
+		Rating: Rating{
+			Weights:          Weights{Tech: 0.4, Experience: 0.3, Domain: 0.3},
+			EnglishC1Penalty: 10,
+			MaxPerRun:        30,
+			MaxPerDay:        300,
+			RerateWindowDays: 30,
+		},
+		Filter: Filter{
+			Include: []string{
+				"engineer", "developer", "programmer", "golang", "go", "backend", "back-end",
+				"back end", "architect", "sre", "site reliability", "platform", "tech lead", "team lead",
+			},
+			Exclude: []string{
+				"go-to-market", "sales", "marketing", "designer", "recruiter", "recruiting",
+				"account executive", "account manager", "customer success", "support", "frontend",
+				"front-end", "front end", "ios", "android", "mobile", "data scientist", "data analyst",
+				"machine learning", "qa", "tester", "intern", "internship", "junior", "working student",
+				"werkstudent", "hr", "finance", "legal",
+			},
+		},
+		Server: Server{Addr: "127.0.0.1:8742"},
+		HTTP:   HTTP{UserAgent: "JobParser/0.1 (personal job search tool)", Timeout: 30 * time.Second, MaxBodyMB: 25},
+		Sources: Sources{
+			Boards: boards,
+			RSS: []Feed{
+				feed("weworkremotely", "https://weworkremotely.com/categories/remote-back-end-programming-jobs.rss", "company: title"),
+				feed("jobspresso", "https://jobspresso.co/feed/?post_type=job_listing", "free_text"),
+				feed("dou", "https://jobs.dou.ua/vacancies/feeds/?category=Golang", "free_text"),
+				feed("djinni", "https://djinni.co/jobs/rss/?primary_keyword=Golang", "free_text"),
+				feed("golangprojects", "https://www.golangprojects.com/rss.xml", "free_text"),
+			},
+			ATS: ats,
+		},
+		Discovery: Discovery{Enabled: true, Interval: 6 * time.Hour, QuietAfterDays: 30, QuietInterval: 24 * time.Hour},
+	}
+}
+
+// Load reads path over the defaults, resolves relative paths against the
+// config file's directory, and validates the result.
+func Load(path string) (*Config, error) {
+	abs, err := filepath.Abs(path)
+	if err != nil {
+		return nil, fmt.Errorf("resolve config path: %w", err)
+	}
+	raw, err := os.ReadFile(abs)
+	if err != nil {
+		return nil, fmt.Errorf("read config %s: %w", abs, err)
+	}
+	cfg := Default()
+	if err := yaml.Unmarshal(raw, &cfg); err != nil {
+		return nil, fmt.Errorf("parse config %s: %w", abs, err)
+	}
+	cfg.Dir = filepath.Dir(abs)
+	cfg.DataDir = cfg.Path(cfg.DataDir)
+	cfg.SecretsFile = cfg.Path(cfg.SecretsFile)
+	cfg.Person.Resume = cfg.Path(cfg.Person.Resume)
+	if cfg.Person.Profile == "" {
+		cfg.Person.Profile = filepath.Join(cfg.DataDir, "profile.md")
+	} else {
+		cfg.Person.Profile = cfg.Path(cfg.Person.Profile)
+	}
+	if err := cfg.validate(); err != nil {
+		return nil, fmt.Errorf("invalid config %s: %w", abs, err)
+	}
+	return &cfg, nil
+}
+
+// Path returns p if absolute, else p joined to the config directory.
+// An empty p stays empty.
+func (c *Config) Path(p string) string {
+	if p == "" || filepath.IsAbs(p) {
+		return p
+	}
+	return filepath.Join(c.Dir, p)
+}
+
+func (c *Config) validate() error {
+	switch c.LLM.Backend {
+	case "claude-cli":
+	case "anthropic-api":
+		return fmt.Errorf("anthropic-api backend not implemented yet")
+	default:
+		return fmt.Errorf("unknown llm.backend %q", c.LLM.Backend)
+	}
+	w := c.Rating.Weights
+	if w.Tech < 0 || w.Experience < 0 || w.Domain < 0 || w.Tech+w.Experience+w.Domain <= 0 {
+		return fmt.Errorf("rating.weights must be non-negative and sum to more than 0")
+	}
+	host, _, err := net.SplitHostPort(c.Server.Addr)
+	if err != nil {
+		return fmt.Errorf("server.addr %q: %w", c.Server.Addr, err)
+	}
+	if host != "127.0.0.1" && host != "localhost" && host != "::1" {
+		return fmt.Errorf("server.addr %q must be a loopback address (127.0.0.1, localhost or ::1)", c.Server.Addr)
+	}
+	if c.Rating.MaxPerRun < 0 {
+		return fmt.Errorf("rating.max_per_run must be >= 0")
+	}
+	if c.Rating.MaxPerDay < 0 {
+		return fmt.Errorf("rating.max_per_day must be >= 0")
+	}
+	if b, ok := c.Sources.Boards["remotive"]; ok && b.Interval < minRemotiveInterval {
+		return fmt.Errorf("sources.boards.remotive.interval must be at least %s (remotive rate limit)", minRemotiveInterval)
+	}
+	return nil
+}
