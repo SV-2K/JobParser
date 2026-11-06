@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/">
+  <channel>
+    <title>Test Jobs</title>
+    <link>https://jobspresso.co/</link>
+    <description>Test feed</description>
+    <item>
+      <title>Brightcart: Senior Go Engineer</title>
+      <link>https://jobspresso.co/job/senior-go-engineer/</link>
+      <guid>guid-111</guid>
+      <pubDate>Mon, 02 Nov 2026 12:00:00 +0200</pubDate>
+      <description>Short teaser one</description>
+      <content:encoded><![CDATA[<p>Build <b>payments</b> in Go.</p>]]></content:encoded>
+    </item>
+    <item>
+      <title>Remote Platform Lead</title>
+      <link>https://jobspresso.co/job/platform-lead/</link>
+      <pubDate>Tue, 03 Nov 2026 08:30:00 +0000</pubDate>
+      <description><![CDATA[<div>Lead the <i>platform</i> team.</div>]]></description>
+    </item>
+  </channel>
+</rss>
