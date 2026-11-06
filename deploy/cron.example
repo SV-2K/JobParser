@@ -1,4 +1,15 @@
 # Linux alternative to launchd: scan hourly.
-# Before using it, run `claude setup-token` and put the token in
-# config/secrets.yaml as `claude_oauth_token` (cron has no Keychain login).
+# Before using it:
+#   1. Run `claude setup-token` and put the token in config/secrets.yaml as
+#      `claude_oauth_token` (cron has no Keychain login).
+#   2. Create the log directory, or cron cannot open the log and the scan
+#      never starts:  mkdir -p /path/to/data/logs
+#   3. Edit PATH below so it contains the directory `command -v claude`
+#      prints. cron starts jobs with PATH=/usr/bin:/bin, where `claude` is
+#      not found. Write the directory out in full: not every cron expands
+#      $HOME or ~. Alternatively, set `llm.claude_path` in config.yaml to the
+#      absolute path that `command -v claude` prints.
+# Replace every /path/to and /home/you with your own paths. A PATH= line
+# applies to every crontab entry below it.
+PATH=/home/you/.local/bin:/usr/local/bin:/usr/bin:/bin
 0 * * * * /path/to/bin/jobparser --config /path/to/config/config.yaml scan >> /path/to/data/logs/scan.log 2>&1
