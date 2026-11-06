@@ -1,0 +1,5 @@
+{"jobs":[
+ {"id":"j-1","title":"Staff Engineer","location":"London","secondaryLocations":[{"location":"Paris"},{"location":"Dublin"}],"isRemote":true,"isListed":true,"jobUrl":"https://jobs.ashbyhq.com/acme/j-1","applyUrl":"https://jobs.ashbyhq.com/acme/j-1/application","descriptionPlain":"Lead the team.","publishedAt":"2026-10-10T08:00:00.000+00:00","compensation":{"compensationTierSummary":"$150K - $200K"}},
+ {"id":"j-2","title":"Hidden Role","location":"Oslo","secondaryLocations":[],"isRemote":false,"isListed":false,"jobUrl":"https://jobs.ashbyhq.com/acme/j-2","applyUrl":"x","descriptionPlain":"hidden","publishedAt":"2026-10-10T08:00:00.000+00:00"},
+ {"id":"j-3","title":"Analyst","location":"Rome","secondaryLocations":[],"isRemote":false,"isListed":true,"jobUrl":"https://jobs.ashbyhq.com/acme/j-3","applyUrl":"https://jobs.ashbyhq.com/acme/j-3/application","descriptionPlain":"Analyze.","publishedAt":"2026-09-01T00:00:00.000+00:00","compensation":{"compensationTierSummary":""}}
+]}
