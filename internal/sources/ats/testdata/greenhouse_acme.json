@@ -1,0 +1,4 @@
+{"jobs":[
+ {"id":4001,"absolute_url":"https://boards.greenhouse.io/acme/jobs/4001","title":"Senior Go Engineer","company_name":"Acme Corp","location":{"name":"Berlin, Germany"},"content":"&lt;p&gt;Build &lt;b&gt;services&lt;/b&gt; in Go.&lt;/p&gt;&lt;ul&gt;&lt;li&gt;Kubernetes&lt;/li&gt;&lt;/ul&gt;","first_published":"2026-10-01T09:30:00-04:00","updated_at":"2026-10-05T10:00:00-04:00"},
+ {"id":4002,"absolute_url":"https://boards.greenhouse.io/acme/jobs/4002","title":"Backend Developer","company_name":"","location":{"name":"Remote"},"content":"&lt;p&gt;Second role&lt;/p&gt;","first_published":"","updated_at":"2026-09-20T12:00:00Z"}
+]}

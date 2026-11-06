@@ -1,0 +1,6 @@
+{"id":"go-dev-acme-wa","title":"Go Developer","postingUrl":"go-dev-acme-wa","posted":1793577613000,
+ "details":{"description":"<p>Build <b>Go</b> services</p>","position":"Go Developer"},
+ "requirements":{"description":"<ul><li>3 years of Go</li></ul>","musts":[],"nices":[]},
+ "essentials":{"contract":{"start":"ASAP"},
+  "originalSalary":{"currency":"PLN","types":{"b2b":{"period":"Hour","range":[125.0,160.0],"paidHoliday":false}},
+   "disclosedAt":"VISIBLE","flexibleUpperBound":false,"containsSalary":"VISIBLE"}}}

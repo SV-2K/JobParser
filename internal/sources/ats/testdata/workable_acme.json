@@ -1,0 +1,4 @@
+{"name":"Acme Workable Inc","jobs":[
+{"shortcode":"AB12CD","url":"https://apply.workable.com/acme/j/AB12CD/","title":"Go Developer","city":"Warsaw","country":"Poland","telecommuting":true,"description":"<p>Write <b>Go</b> code.</p>","published_on":"2026-10-05"},
+{"shortcode":"EF34GH","url":"https://apply.workable.com/acme/j/EF34GH/","title":"Support Agent","city":"","country":"Spain","telecommuting":false,"description":"Help users","published_on":"2026-09-15"}
+]}

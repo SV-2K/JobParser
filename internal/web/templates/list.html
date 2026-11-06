@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JobParser</title>
+<link rel="stylesheet" href="/static/app.css">
+<script src="/static/app.js" defer></script>
+</head>
+<body>
+<main>
+<form class="jp-filters" method="get" action="/">
+  <input class="f" type="search" name="q" placeholder="Search title or company" value="{{.Q.Q}}">
+  <label class="f">Posted <input type="date" name="posted_from" value="{{.Q.PostedFrom}}"> – <input type="date" name="posted_to" value="{{.Q.PostedTo}}"></label>
+  <select class="f" name="company">
+    <option value="">Company: all</option>
+    {{range .Companies}}<option value="{{.}}"{{if eq . $.Q.Company}} selected{{end}}>{{.}}</option>{{end}}
+  </select>
+  <label class="f">Min score <input type="number" name="min_score" min="0" max="100" value="{{.Q.MinScore}}" class="narrow"></label>
+  <span class="f on">Status:
+    <label><input type="checkbox" name="status" value="new"{{if has .Q.Statuses "new"}} checked{{end}}> New</label>
+    <label><input type="checkbox" name="status" value="viewed"{{if has .Q.Statuses "viewed"}} checked{{end}}> Viewed</label>
+    <label><input type="checkbox" name="status" value="applied"{{if has .Q.Statuses "applied"}} checked{{end}}> Applied</label>
+  </span>
+  <label class="f"><input type="checkbox" name="skipped" value="1"{{if .Q.Skipped}} checked{{end}}> Show skipped ({{.SkippedCount}})</label>
+  <select class="f on right" name="sort">
+    <option value="score"{{if eq .Q.Sort "score"}} selected{{end}}>Sort: Rating ↓</option>
+    <option value="posted"{{if eq .Q.Sort "posted"}} selected{{end}}>Sort: Posted ↓</option>
+  </select>
+  <button class="jp-btn primary" type="submit">Apply</button>
+</form>
+
+<table class="jp-table">
+  <thead><tr><th>Score</th><th>Job</th><th>Company</th><th>Location</th><th>Salary</th><th>Posted</th><th>Found on</th><th>Status</th><th></th></tr></thead>
+  <tbody>
+  {{range .Rows}}
+  <tr class="jp-row{{if .IsNew}} jp-new{{end}}{{if .Skipped}} jp-skipped{{end}}">
+    <td><span class="jp-score {{.ScoreClass}}">{{.Score}}</span></td>
+    <td>{{if .IsNew}}<span class="jp-dot"></span>{{end}}{{.Title}}</td>
+    <td>{{.Company}}</td>
+    <td>{{.Location}}</td>
+    <td>{{.Salary}}</td>
+    <td>{{if .PostedGuess}}<em>{{.Posted}}</em>{{else}}{{.Posted}}{{end}}</td>
+    <td>{{range $i, $s := .Sources}}{{if $i}}, {{end}}<a href="{{$s.URL}}" target="_blank" rel="noopener noreferrer">{{$s.Name}}</a>{{end}}</td>
+    <td>{{.StatusLabel}}{{if .Asked}}<br><small>{{.Asked}}</small>{{end}}</td>
+    <td class="actions">
+      <a class="jp-btn primary" href="/jobs/{{.ID}}/open" target="_blank" rel="noopener">Open ↗</a>
+      {{if .Applied}}<span class="jp-btn done">Applied ✓</span>
+      {{else}}<button type="button" class="jp-btn js-applied">Applied</button>
+      <form class="applied-form" method="post" action="/jobs/{{.ID}}/applied" hidden>
+        <input type="text" name="amount" inputmode="decimal" placeholder="Asked amount" class="amount">
+        <input type="text" name="currency" value="EUR" class="currency" maxlength="8">
+        <button type="submit" class="jp-btn primary">Save</button>
+      </form>{{end}}
+    </td>
+  </tr>
+  <tr class="jp-detail"{{if not .Skipped}} hidden{{end}}>
+    <td></td>
+    <td colspan="8">
+      {{range $i, $p := .Parts}}{{if $i}} · {{end}}{{$p.Name}} {{$p.Score}} ({{$p.Reason}}){{end}}
+      {{range .Notes}}<span class="jp-chip warn">{{.}}</span>{{end}}
+      {{if .SkipReasons}}Skipped: {{range $i, $t := .SkipReasons}}{{if $i}} · {{end}}{{$t}}{{end}}{{end}}
+      {{.Unrated}}
+    </td>
+  </tr>
+  {{else}}
+  <tr><td colspan="9" class="empty">No jobs match these filters.</td></tr>
+  {{end}}
+  </tbody>
+</table>
+
+<footer class="jp-foot">
+  <span>Last scan {{.Footer.LastScan}} · next ~{{.Footer.Next}} · {{.Footer.NewToday}} new today</span>
+  <span>Sources: {{.Footer.SourcesOK}} OK{{range .Footer.Failing}} · <span class="bad">failing: {{.Name}} ({{.Err}}, {{.Age}})</span>{{end}}{{if .Footer.CompaniesFailing}} · <span class="bad">{{.Footer.CompaniesFailing}} companies failing</span>{{end}}</span>
+</footer>
+</main>
+</body>
+</html>

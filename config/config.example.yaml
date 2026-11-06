@@ -1,0 +1,91 @@
+# JobParser example config. Copy to config/config.yaml and edit.
+# Every key below shows its default unless noted. Relative paths resolve
+# against this file's directory, so the tool works under launchd (cwd "/").
+
+data_dir: ../data               # default: data (relative to this file)
+secrets_file: secrets.yaml      # claude_oauth_token / anthropic_api_key
+
+person:
+  home_country: Germany
+  home_city: Berlin
+  role: backend
+  resume: ../docs/resume.pdf
+  profile: ../data/profile.md   # empty = <data_dir>/profile.md
+
+llm:
+  backend: claude-cli           # anthropic-api is not implemented yet
+  model: haiku
+  claude_path: claude
+  timeout: 2m
+
+rating:
+  weights: {tech: 0.4, experience: 0.3, domain: 0.3}
+  english_c1_penalty: 10
+  max_per_run: 30
+  max_per_day: 300
+  rerate_window_days: 30
+
+# Whole-word, case-insensitive title match. Lists replace the defaults.
+filter:
+  include: [engineer, developer, programmer, golang, go, backend, back-end, back end,
+            architect, sre, site reliability, platform, tech lead, team lead]
+  exclude: [go-to-market, sales, marketing, designer, recruiter, recruiting,
+            account executive, account manager, customer success, support, frontend,
+            front-end, front end, ios, android, mobile, data scientist, data analyst,
+            machine learning, qa, tester, intern, internship, junior, working student,
+            werkstudent, hr, finance, legal]
+
+server:
+  addr: 127.0.0.1:8742          # must be loopback
+
+http:
+  user_agent: "JobParser/0.1 (personal job search tool)"
+  timeout: 30s
+  max_body_mb: 25
+
+# Entries are merged field by field over the defaults, so you may set only
+# the keys you want to change (e.g. boards: {themuse: {enabled: true}}).
+sources:
+  boards:                       # url: "" = adapter default
+    remoteok:      {enabled: true,  interval: 1h}
+    remotive:      {enabled: true,  interval: 6h}   # minimum 6h (rate limit)
+    jobicy:        {enabled: true,  interval: 1h}
+    himalayas:     {enabled: true,  interval: 1h}
+    workingnomads: {enabled: true,  interval: 1h}
+    arbeitnow:     {enabled: true,  interval: 1h}
+    landingjobs:   {enabled: true,  interval: 1h}
+    nofluffjobs:   {enabled: true,  interval: 1h}
+    hackernews:    {enabled: true,  interval: 6h}
+    themuse:       {enabled: false, interval: 6h}
+  rss:                          # matched by name; a new name is appended
+    - {name: weworkremotely, url: "https://weworkremotely.com/categories/remote-back-end-programming-jobs.rss", enabled: true, interval: 1h, title_format: "company: title"}
+    - {name: jobspresso,     url: "https://jobspresso.co/feed/?post_type=job_listing", enabled: true, interval: 1h, title_format: free_text}
+    - {name: dou,            url: "https://jobs.dou.ua/vacancies/feeds/?category=Golang", enabled: true, interval: 1h, title_format: free_text}
+    - {name: djinni,         url: "https://djinni.co/jobs/rss/?primary_keyword=Golang", enabled: true, interval: 1h, title_format: free_text}
+    - {name: golangprojects, url: "https://www.golangprojects.com/rss.xml", enabled: true, interval: 1h, title_format: free_text}
+  ats:                          # careers-page systems
+    greenhouse:      {enabled: true, interval: 1h}
+    lever:           {enabled: true, interval: 1h}
+    ashby:           {enabled: true, interval: 1h}
+    workable:        {enabled: true, interval: 1h}
+    smartrecruiters: {enabled: true, interval: 1h}
+    recruitee:       {enabled: true, interval: 1h}
+    personio:        {enabled: true, interval: 1h}
+    breezy:          {enabled: true, interval: 1h}
+    workday:         {enabled: true, interval: 1h, search_text: golang}
+
+# Watched companies per careers-page system (slugs verified by
+# go test -tags live ./internal/cli/ -run TestLiveSources).
+companies:
+  greenhouse: [gitlab, grafanalabs, cockroachlabs, cloudflare, elastic, mongodb, datadog, n26]
+  lever: [spotify]
+  ashby: [ramp, linear, posthog, supabase]
+  smartrecruiters: [BoschGroup]
+  recruitee: [bunq]
+  workday: [nvidia.wd5.myworkdayjobs.com/NVIDIAExternalCareerSite]
+
+discovery:
+  enabled: true
+  interval: 6h
+  quiet_after_days: 30
+  quiet_interval: 24h
