@@ -1,0 +1,4 @@
+[
+ {"id":"aaa-111","text":"Platform Engineer","hostedUrl":"https://jobs.lever.co/acme/aaa-111","applyUrl":"https://jobs.lever.co/acme/aaa-111/apply","categories":{"location":"Lisbon"},"workplaceType":"remote","descriptionPlain":"We build platforms.","lists":[{"text":"Requirements","content":"<li>Go</li><li>SQL</li>"},{"text":"Perks","content":"<li>Coffee</li>"}],"additionalPlain":"Apply today.","createdAt":1760000000000,"salaryRange":{"min":90000,"max":120000,"currency":"EUR","interval":"per-year-salary"}},
+ {"id":"bbb-222","text":"Designer","hostedUrl":"https://jobs.lever.co/acme/bbb-222","applyUrl":"https://jobs.lever.co/acme/bbb-222/apply","categories":{"location":"Madrid"},"workplaceType":"onsite","descriptionPlain":"Design things.","lists":[],"additionalPlain":"","createdAt":1750000000000}
+]
