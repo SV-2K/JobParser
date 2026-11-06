@@ -219,6 +219,48 @@ func TestAppliedRejectsCrossSite(t *testing.T) {
 	}
 }
 
+// TestHostCheck: a DNS-rebinding page reaches the server with its own Host,
+// so only loopback hosts may read the page or mark a job applied.
+func TestHostCheck(t *testing.T) {
+	e := newEnv(t)
+	e.add("Job")
+	h := New(e.st, e.cfg, func() time.Time { return now }).Handler()
+	serve := func(method, target, host string) int {
+		req := httptest.NewRequest(method, target, strings.NewReader(""))
+		req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+		req.Host = host
+		rec := httptest.NewRecorder()
+		h.ServeHTTP(rec, req)
+		return rec.Code
+	}
+	for _, host := range []string{"evil.example:8742", "evil.example", "127.0.0.1.evil.example:8742", "localhost.evil.example", "10.0.0.5:8742", ""} {
+		for _, target := range []string{"/", "/jobs/1/applied", "/jobs/1/open", "/static/app.css"} {
+			method := "GET"
+			if strings.HasSuffix(target, "/applied") {
+				method = "POST"
+			}
+			if code := serve(method, target, host); code != http.StatusForbidden {
+				t.Errorf("%s %s Host %q = %d, want 403", method, target, host, code)
+			}
+		}
+	}
+	rows, err := e.st.ListJobs(context.Background(), store.ListFilter{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(rows) != 1 || rows[0].Status != store.StatusNew {
+		t.Fatalf("job changed by a refused request: %+v", rows)
+	}
+	for _, host := range []string{"127.0.0.1:8742", "127.0.0.1", "localhost:8742", "LocalHost", "[::1]:8742", "[::1]", "::1"} {
+		if code := serve("GET", "/", host); code != http.StatusOK {
+			t.Errorf("GET / Host %q = %d, want 200", host, code)
+		}
+	}
+	if code := serve("POST", "/jobs/1/applied", "localhost:8742"); code != http.StatusSeeOther {
+		t.Errorf("POST applied from localhost = %d, want 303", code)
+	}
+}
+
 func TestSalaryOriginalCurrency(t *testing.T) {
 	e := newEnv(t)
 	p := job.Posting{Source: "remoteok", SourceJobID: "s", URL: "https://example.com/s", Title: "Paid", Company: "Acme",
