@@ -18,6 +18,9 @@ var registry = map[string]constructor{
 	"workable":        func(c *sources.Client, _ config.ATSConf) sources.CompanySource { return &workable{c: c} },
 	"smartrecruiters": func(c *sources.Client, _ config.ATSConf) sources.CompanySource { return &smartRecruiters{c: c} },
 	"recruitee":       func(c *sources.Client, _ config.ATSConf) sources.CompanySource { return &recruitee{c: c} },
+	"personio":        func(c *sources.Client, _ config.ATSConf) sources.CompanySource { return &personio{c: c} },
+	"breezy":          func(c *sources.Client, _ config.ATSConf) sources.CompanySource { return &breezy{c: c} },
+	"workday":         func(c *sources.Client, conf config.ATSConf) sources.CompanySource { return &workday{c: c, conf: conf} },
 }
 
 // New returns the careers-page adapter registered under name.

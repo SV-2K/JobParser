@@ -1,0 +1,6 @@
+[
+  {"id":"b1","name":"Data Engineer","url":"https://acme.breezy.hr/p/b1-data-engineer","published_date":"2026-10-03T08:00:00.000Z",
+   "location":{"name":"Vienna, Austria","is_remote":true},"company":{"name":"Acme GmbH"},"salary":"EUR 70k - 90k"},
+  {"id":"b2","name":"Office Manager","url":"https://acme.breezy.hr/p/b2-office-manager","published_date":"2026-09-02T08:00:00.000Z",
+   "location":{"name":"Graz, Austria","is_remote":false},"company":{"name":"Acme GmbH"},"salary":{"min":1}}
+]
