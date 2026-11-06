@@ -3,6 +3,7 @@ package boards
 
 import (
 	"fmt"
+	"strings"
 
 	"JobParser/internal/config"
 	"JobParser/internal/sources"
@@ -48,3 +49,22 @@ func newBase(name, defaultURL string, c *sources.Client, conf config.Board) base
 }
 
 func (b base) Name() string { return b.name }
+
+// salaryPeriod maps a stated pay period ("yearly", "annual", "Month") to
+// year, month, week, day or hour; any other value is only lowercased.
+func salaryPeriod(s string) string {
+	switch p := strings.ToLower(strings.TrimSpace(s)); p {
+	case "yearly", "annual", "annually":
+		return "year"
+	case "monthly":
+		return "month"
+	case "weekly":
+		return "week"
+	case "daily":
+		return "day"
+	case "hourly":
+		return "hour"
+	default:
+		return p
+	}
+}

@@ -166,12 +166,14 @@ func TestWorkdayDetail(t *testing.T) {
 	in := job.Posting{
 		Source: "workday", SourceJobID: workdayHost + "/Careers/job/Berlin/Software-Engineer_R1",
 		URL: "https://" + workdayHost + "/Careers/job/Berlin/Software-Engineer_R1", Title: "Software Engineer",
+		Location: "3 Locations", // the list endpoint only counts multiple locations
 	}
 	got, err := d.Detail(context.Background(), in)
 	if err != nil {
 		t.Fatal(err)
 	}
 	want := in
+	want.Location = "Germany, Berlin; Germany, Remote; Poland, Warsaw"
 	want.Description = job.StripHTML("<p>Ship <b>code</b>.</p>")
 	want.PostedAt = time.Date(2026, 10, 8, 0, 0, 0, 0, time.UTC)
 	want.URL = "https://acme.wd3.myworkdayjobs.com/en-US/Careers/job/Berlin/Software-Engineer_R1"
@@ -180,6 +182,25 @@ func TestWorkdayDetail(t *testing.T) {
 	}
 	if reqs := rec.Requests(); len(reqs) != 1 || reqs[0].Method != "GET" {
 		t.Errorf("requests = %+v", reqs)
+	}
+}
+
+func TestWorkdayDetailKeepsListLocation(t *testing.T) {
+	c, _ := sourcetest.Client(t, map[string]string{
+		workdayHost + "/wday/cxs/acme/Careers/job/Berlin/Software-Engineer_R1": `{"jobPostingInfo":{"jobDescription":"x"}}`,
+	})
+	src, err := New("workday", c, config.ATSConf{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	got, err := src.(sources.Detailer).Detail(context.Background(), job.Posting{
+		SourceJobID: workdayHost + "/Careers/job/Berlin/Software-Engineer_R1", Location: "Berlin, Germany",
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got.Location != "Berlin, Germany" {
+		t.Errorf("Location = %q, want the list location kept", got.Location)
 	}
 }
 

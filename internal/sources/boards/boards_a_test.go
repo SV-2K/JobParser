@@ -59,10 +59,19 @@ func TestRemotiveFetch(t *testing.T) {
 
 func TestJobicyFetch(t *testing.T) {
 	got, _, err := fetch(t, "jobicy", map[string]string{"jobicy.com/api/v2/remote-jobs": "jobicy.json"}, time.Time{})
-	want := []job.Posting{{Source: "jobicy", SourceJobID: "3001", URL: "https://jobicy.com/jobs/3001-go-dev",
-		Title: "Golang Developer", Company: "Cobalt", Location: "Anywhere", Description: "Ship Go",
-		PostedAt: time.Date(2026, 10, 31, 12, 30, 0, 0, time.UTC),
-		Salary:   job.Salary{Min: 70000, Max: 95000, Currency: "EUR", Period: "year"}}}
+	want := []job.Posting{
+		{Source: "jobicy", SourceJobID: "3001", URL: "https://jobicy.com/jobs/3001-go-dev",
+			Title: "Golang Developer", Company: "Cobalt", Location: "Anywhere", Description: "Ship Go",
+			PostedAt: time.Date(2026, 10, 31, 12, 30, 0, 0, time.UTC),
+			Salary:   job.Salary{Min: 70000, Max: 95000, Currency: "EUR", Period: "year"}},
+		{Source: "jobicy", SourceJobID: "3002", URL: "https://jobicy.com/jobs/3002-sre",
+			Title: "SRE", Company: "Dune", Location: "USA", Description: "Keep it up",
+			PostedAt: time.Date(2026, 10, 30, 8, 0, 0, 0, time.UTC),
+			Salary:   job.Salary{Min: 150000, Currency: "USD", Period: "year"}},
+		{Source: "jobicy", SourceJobID: "3003", URL: "https://jobicy.com/jobs/3003-dev",
+			Title: "Developer", Company: "Ember", Location: "Europe", Description: "Code",
+			PostedAt: time.Date(2026, 10, 29, 8, 0, 0, 0, time.UTC)},
+	}
 	check(t, got, want, err)
 }
 
@@ -78,6 +87,11 @@ func TestHimalayasFetch(t *testing.T) {
 			URL: "https://himalayas.app/companies/zed/jobs/sre", ApplyURL: "https://zed.example/apply",
 			Title: "SRE", Company: "Zed", Location: "Worldwide", Description: "On call",
 			PostedAt: time.Unix(1793577800, 0).UTC()},
+		{Source: "himalayas", SourceJobID: "https://himalayas.app/companies/yew/jobs/support-dev",
+			URL: "https://himalayas.app/companies/yew/jobs/support-dev", ApplyURL: "https://yew.example/apply",
+			Title: "Support Developer", Company: "Yew", Location: "Philippines", Description: "Fix bugs",
+			PostedAt: time.Unix(1793577900, 0).UTC(),
+			Salary:   job.Salary{Min: 22, Max: 27, Currency: "USD", Period: "hour"}},
 	}
 	check(t, got, want, err)
 }

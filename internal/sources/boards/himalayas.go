@@ -77,7 +77,7 @@ func (h himalayas) Fetch(ctx context.Context, since time.Time) ([]job.Posting, e
 			}
 			if it.MinSalary > 0 || it.MaxSalary > 0 {
 				p.Salary = job.Salary{Min: it.MinSalary, Max: it.MaxSalary, Currency: it.Currency,
-					Period: strings.ToLower(it.SalaryPeriod)}
+					Period: salaryPeriod(it.SalaryPeriod)}
 			}
 			out = append(out, p)
 		}
