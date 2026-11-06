@@ -16,6 +16,8 @@ func TestDue(t *testing.T) {
 	}{
 		{"never ran", time.Time{}, true},
 		{"59m ago", t0.Add(-59 * time.Minute), false},
+		{"1h-31s ago", t0.Add(-(time.Hour - 31*time.Second)), false},
+		{"1h-10s ago (within jitter slack)", t0.Add(-(time.Hour - 10*time.Second)), true},
 		{"exactly 1h ago", t0.Add(-time.Hour), true},
 		{"61m ago", t0.Add(-61 * time.Minute), true},
 	} {
