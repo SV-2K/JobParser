@@ -1,0 +1,4 @@
+{"offers":[
+{"id":555,"title":"Backend Engineer","company_name":"Acme BV","careers_url":"https://acme.recruitee.com/o/backend-engineer","careers_apply_url":"https://acme.recruitee.com/o/backend-engineer/c/new","location":"Amsterdam, Netherlands","remote":true,"description":"<p>Do <i>backend</i>.</p>","requirements":"<p>Know Go.</p>","published_at":"2026-10-02 14:15:16 UTC","salary":{"min":60000,"max":80000,"currency":"EUR","period":"year"}},
+{"id":556,"title":"Office Manager","company_name":"Acme BV","careers_url":"https://acme.recruitee.com/o/office-manager","careers_apply_url":"https://acme.recruitee.com/o/office-manager/c/new","location":"Utrecht","remote":false,"description":"Run office","requirements":"","published_at":"2026-08-01 00:00:00 UTC","salary":{"min":0,"max":0,"currency":"EUR","period":"year"}}
+]}
