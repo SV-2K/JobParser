@@ -87,6 +87,11 @@ func TestHimalayasFetch(t *testing.T) {
 			URL: "https://himalayas.app/companies/zed/jobs/sre", ApplyURL: "https://zed.example/apply",
 			Title: "SRE", Company: "Zed", Location: "Worldwide", Description: "On call",
 			PostedAt: time.Unix(1793577800, 0).UTC()},
+		{Source: "himalayas", SourceJobID: "https://himalayas.app/companies/yew/jobs/support-dev",
+			URL: "https://himalayas.app/companies/yew/jobs/support-dev", ApplyURL: "https://yew.example/apply",
+			Title: "Support Developer", Company: "Yew", Location: "Philippines", Description: "Fix bugs",
+			PostedAt: time.Unix(1793577900, 0).UTC(),
+			Salary:   job.Salary{Min: 22, Max: 27, Currency: "USD", Period: "hour"}},
 	}
 	check(t, got, want, err)
 }
