@@ -1,6 +1,6 @@
 {"totalPages":2,"postings":[
 {"id":"go-dev-acme-wa","url":"go-dev-acme-wa","title":"Go Developer","name":"Acme","fullyRemote":true,"posted":1793577613000,
- "location":{"places":[{"city":"Warsaw"}]},"salary":{"from":5000,"to":7000,"currency":"EUR","period":"Month","type":"b2b"}},
+ "location":{"places":[{"city":"Warsaw"}]},"salary":{"from":4704,"to":6048,"currency":"EUR","period":"Month","type":"b2b","disclosedAt":"VISIBLE"}},
 {"id":"go-dev-zed-kr","url":"go-dev-zed-kr","title":"Backend Engineer","name":"Zed","fullyRemote":false,"posted":1793577700000,
  "location":{"places":[{"city":"Krakow"},{"city":"Gdansk"}]}}
 ]}

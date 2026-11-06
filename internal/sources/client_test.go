@@ -121,6 +121,40 @@ func TestFlexString(t *testing.T) {
 	}
 }
 
+func TestFlexNumber(t *testing.T) {
+	cases := map[string]FlexNumber{
+		`60000`:         {Value: 60000},
+		`1.5e3`:         {Value: 1500},
+		`"75000"`:       {Value: 75000},
+		`" 4200.50 "`:   {Value: 4200.5},
+		`""`:            {},
+		`"  "`:          {},
+		`null`:          {},
+		`"Competitive"`: {Raw: "Competitive"},
+		`"60,000"`:      {Raw: "60,000"},
+		`"NaN"`:         {Raw: "NaN"},
+	}
+	for in, want := range cases {
+		var v struct {
+			N FlexNumber `json:"n"`
+		}
+		v.N = FlexNumber{Value: -1, Raw: "stale"}
+		if err := json.Unmarshal([]byte(`{"n":`+in+`}`), &v); err != nil {
+			t.Errorf("%s: %v", in, err)
+			continue
+		}
+		if v.N != want {
+			t.Errorf("%s: got %+v, want %+v", in, v.N, want)
+		}
+	}
+	for _, in := range []string{`true`, `{}`, `[1]`} {
+		var n FlexNumber
+		if err := json.Unmarshal([]byte(in), &n); err == nil {
+			t.Errorf("%s: expected error, got %+v", in, n)
+		}
+	}
+}
+
 func TestDisplayName(t *testing.T) {
 	cases := map[string]string{
 		"remoteok": "Remote OK", "remotive": "Remotive", "jobicy": "Jobicy", "himalayas": "Himalayas",
