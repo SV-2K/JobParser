@@ -13,14 +13,16 @@ import (
 	"path/filepath"
 	"strings"
 	"time"
+	"unicode/utf8"
 
 	"JobParser/internal/config"
 	"JobParser/internal/rating"
 )
 
 const (
-	stderrTailBytes = 500
-	waitDelay       = time.Second
+	tailBytes      = 500 // of stdout/stderr kept in an error
+	reasonMaxBytes = 200 // of the envelope's result text kept in an error
+	waitDelay      = time.Second
 )
 
 // Backend runs the claude CLI.
@@ -127,7 +129,8 @@ func (b *Backend) run(ctx context.Context, args []string, stdin string) (envelop
 	case errors.Is(runCtx.Err(), context.DeadlineExceeded):
 		return envelope{}, fmt.Errorf("%w: timed out after %s", rating.ErrBackend, b.Timeout)
 	case runErr != nil:
-		return envelope{}, fmt.Errorf("%w: claude failed: %v: %s", rating.ErrBackend, runErr, tail(stderr.Bytes()))
+		// The reason leads so it survives the footer's cut.
+		return envelope{}, fmt.Errorf("claude: %s (%v): %w", exitReason(stdout.Bytes(), stderr.Bytes()), runErr, rating.ErrBackend)
 	}
 
 	var env envelope
@@ -135,7 +138,7 @@ func (b *Backend) run(ctx context.Context, args []string, stdin string) (envelop
 		return envelope{}, fmt.Errorf("%w: stdout is not a JSON envelope: %v", rating.ErrBackend, err)
 	}
 	if env.IsError {
-		return envelope{}, fmt.Errorf("%w: claude reported an error: %s", rating.ErrBackend, env.Result)
+		return envelope{}, fmt.Errorf("claude: %s: %w", or(resultReason(env), "error without a message"), rating.ErrBackend)
 	}
 	if env.Subtype != "success" {
 		return envelope{}, fmt.Errorf("%w: unexpected subtype %q", rating.ErrBackend, env.Subtype)
@@ -143,10 +146,54 @@ func (b *Backend) run(ctx context.Context, args []string, stdin string) (envelop
 	return env, nil
 }
 
+// exitReason explains a non-zero exit. The CLI states why (usage limit,
+// logged out) in its stdout JSON envelope and often leaves stderr empty, so
+// it prefers the envelope's result, then a stdout tail, plus any stderr tail.
+func exitReason(stdout, stderr []byte) string {
+	var parts []string
+	var env envelope
+	if json.Unmarshal(stdout, &env) == nil && resultReason(env) != "" {
+		parts = append(parts, resultReason(env))
+	} else if t := tail(stdout); t != "" {
+		parts = append(parts, t)
+	}
+	if t := tail(stderr); t != "" {
+		parts = append(parts, t)
+	}
+	return or(strings.Join(parts, "; "), "no output")
+}
+
+// resultReason is the envelope's result text on one line, at most
+// reasonMaxBytes long.
+func resultReason(env envelope) string {
+	s := oneLine(env.Result)
+	if len(s) <= reasonMaxBytes {
+		return s
+	}
+	cut := reasonMaxBytes
+	for cut > 0 && !utf8.RuneStart(s[cut]) {
+		cut--
+	}
+	return s[:cut] + "…"
+}
+
+// tail returns the last tailBytes of p on one line, starting at a rune.
 func tail(p []byte) string {
 	p = bytes.TrimSpace(p)
-	if len(p) > stderrTailBytes {
-		p = p[len(p)-stderrTailBytes:]
+	if len(p) > tailBytes {
+		p = p[len(p)-tailBytes:]
+		for len(p) > 0 && !utf8.RuneStart(p[0]) {
+			p = p[1:]
+		}
 	}
-	return string(p)
+	return oneLine(string(p))
+}
+
+func oneLine(s string) string { return strings.Join(strings.Fields(s), " ") }
+
+func or(s, fallback string) string {
+	if s == "" {
+		return fallback
+	}
+	return s
 }

@@ -9,6 +9,7 @@ import (
 	"strings"
 	"testing"
 	"time"
+	"unicode/utf8"
 
 	"JobParser/internal/config"
 	"JobParser/internal/job"
@@ -151,6 +152,47 @@ func TestRateExitIncludesStderrTail(t *testing.T) {
 	_, err := f.b.Rate(context.Background(), testInput())
 	if !errors.Is(err, rating.ErrBackend) || !strings.Contains(err.Error(), "auth expired") {
 		t.Fatalf("err = %v", err)
+	}
+}
+
+// TestRateFailureReason: the CLI states why it failed in its stdout envelope
+// (stderr is empty). The reason must lead the message so the footer's 80-rune
+// cut keeps it, and the error must stay ErrBackend.
+func TestRateFailureReason(t *testing.T) {
+	const limit = `{"type":"result","subtype":"success","is_error":true,"result":"Claude AI usage limit reached"}`
+	tests := []struct {
+		name, out, prefix string
+		extra             []string
+	}{
+		{"exit 1 with envelope", limit, "claude: Claude AI usage limit reached (exit status 1)", []string{"FAKE_EXIT=1"}},
+		{"exit 1 with plain stdout", "Invalid API key\n· Please run /login\n",
+			"claude: Invalid API key · Please run /login (exit status 1)", []string{"FAKE_EXIT=1"}},
+		{"exit 1 with no output", "", "claude: no output (exit status 1)", []string{"FAKE_EXIT=1"}},
+		{"is_error with exit 0", limit, "claude: Claude AI usage limit reached", nil},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			f := newFixture(t, tt.out, tt.extra...)
+			_, err := f.b.Rate(context.Background(), testInput())
+			if !errors.Is(err, rating.ErrBackend) {
+				t.Fatalf("err = %v, want ErrBackend", err)
+			}
+			if !strings.HasPrefix(err.Error(), tt.prefix) {
+				t.Errorf("err = %q, want prefix %q", err, tt.prefix)
+			}
+		})
+	}
+}
+
+func TestRateFailureReasonBounded(t *testing.T) {
+	long := strings.Repeat("é", 1000)
+	f := newFixture(t, `{"type":"result","is_error":true,"result":"`+long+`"}`, "FAKE_EXIT=1")
+	_, err := f.b.Rate(context.Background(), testInput())
+	if !errors.Is(err, rating.ErrBackend) {
+		t.Fatalf("err = %v, want ErrBackend", err)
+	}
+	if msg := err.Error(); len(msg) > 300 || !utf8.ValidString(msg) || !strings.HasPrefix(msg, "claude: éé") {
+		t.Errorf("err = %q (%d bytes)", msg, len(msg))
 	}
 }
 
