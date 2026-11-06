@@ -1,0 +1,4 @@
+# Linux alternative to launchd: scan hourly.
+# Before using it, run `claude setup-token` and put the token in
+# config/secrets.yaml as `claude_oauth_token` (cron has no Keychain login).
+0 * * * * /path/to/bin/jobparser --config /path/to/config/config.yaml scan >> /path/to/data/logs/scan.log 2>&1
