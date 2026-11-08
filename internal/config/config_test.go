@@ -72,6 +72,22 @@ func TestLoadOverlaysDefaults(t *testing.T) {
 	}
 }
 
+func TestLoadNetworkWait(t *testing.T) {
+	p := filepath.Join(t.TempDir(), "config.yaml")
+	writeFile(t, p, "http:\n  timeout: 10s\n")
+	cfg, err := Load(p)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if cfg.HTTP.NetworkWait != time.Minute || len(cfg.HTTP.ProbeHosts) == 0 {
+		t.Errorf("http = %+v, want 1m network wait and default probe hosts", cfg.HTTP)
+	}
+	writeFile(t, p, "http: {network_wait: 0s, probe_hosts: []}\n")
+	if cfg, err = Load(p); err != nil || cfg.HTTP.NetworkWait != 0 {
+		t.Errorf("disabled wait: cfg.HTTP = %+v, err = %v", cfg.HTTP, err)
+	}
+}
+
 func TestLoadMergesPartialSourceEntries(t *testing.T) {
 	p := filepath.Join(t.TempDir(), "config.yaml")
 	writeFile(t, p, `sources:
@@ -136,6 +152,12 @@ func TestLoadRejects(t *testing.T) {
 		{"negative max_per_run", "rating: {max_per_run: -1}", "max_per_run"},
 		{"negative max_per_day", "rating: {max_per_day: -1}", "max_per_day"},
 		{"remotive too fast", "sources: {boards: {remotive: {interval: 1h}}}", "remotive"},
+		{"negative network_wait", "http: {network_wait: -1s}", "network_wait"},
+		{"wait without probe hosts", "http: {probe_hosts: []}", "probe_hosts"},
+		{"probe host with scheme", "http: {probe_hosts: [\"https://remoteok.com\"]}", "probe_hosts"},
+		{"empty probe host", "http: {probe_hosts: [\"\"]}", "probe_hosts"},
+		{"probe host with port", "http: {probe_hosts: [\"remoteok.com:443\"]}", "probe_hosts"},
+		{"network_wait too long", "http: {network_wait: 1h}", "network_wait"},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {

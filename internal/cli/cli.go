@@ -113,7 +113,7 @@ func (r runner) scan(ctx context.Context) error {
 	r.log.Info("scan finished",
 		"fetched", sum.Fetched, "new", sum.New, "merged", sum.Merged, "filtered", sum.Filtered,
 		"rated", sum.Rated, "skipped", sum.Skipped, "rating_failures", sum.RatingFailures,
-		"rating_error", sum.RatingError)
+		"rating_error", sum.RatingError, "network_down", sum.NetworkDown)
 	return err
 }
 

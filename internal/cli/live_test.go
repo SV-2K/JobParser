@@ -151,3 +151,19 @@ func liveSkip(env string) map[string]bool {
 	}
 	return out
 }
+
+// TestLiveNetworkWait checks the pre-scan network wait against the real
+// network: a default probe host accepts a TCP connection on 443, and a
+// reserved .invalid name times out.
+//
+//	go test -tags live ./internal/cli/ -run TestLiveNetworkWait -v
+func TestLiveNetworkWait(t *testing.T) {
+	cfg := config.Default()
+	if err := networkWait(&cfg)(t.Context()); err != nil {
+		t.Fatalf("default probe hosts: %v", err)
+	}
+	cfg.HTTP.NetworkWait, cfg.HTTP.ProbeHosts = 3*time.Second, []string{"jobparser-probe.invalid"}
+	if err := networkWait(&cfg)(t.Context()); err == nil || !strings.Contains(err.Error(), "network not ready after 3s") {
+		t.Fatalf("unresolvable host: err = %v, want a 3s timeout", err)
+	}
+}

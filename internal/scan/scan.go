@@ -23,6 +23,9 @@ import (
 // ClaudeSource is the source_runs row for the rating backend.
 const ClaudeSource = "claude"
 
+// NetworkSource is the source_runs row for the pre-scan network wait.
+const NetworkSource = "network"
+
 // maxFetchers caps the number of sources fetched at the same time.
 const maxFetchers = 4
 
@@ -55,6 +58,9 @@ type Deps struct {
 	MaxPerDay    int
 	Now          func() time.Time // nil means time.Now
 	Log          *slog.Logger     // nil means slog.Default()
+	// WaitNetwork blocks until the network is usable, or returns why it is not.
+	// It runs before anything else; nil means the network is assumed up.
+	WaitNetwork func(context.Context) error
 }
 
 // Summary counts what one scan did.
@@ -67,6 +73,7 @@ type Summary struct {
 	Skipped        int    // jobs rated as skip
 	RatingFailures int    // per-job rating failures (one attempt counted each)
 	RatingError    string // why rating stopped early, if it did
+	NetworkDown    bool   // the network never came up; nothing was fetched or rated
 }
 
 // fetchTask is one fetch: a whole board, or one company on an ATS.
@@ -109,8 +116,10 @@ type fetchResult struct {
 
 // Run performs one scan. A failing source is recorded with its error and never
 // stops the others; a failing posting is logged and never stops its source.
-// Run returns an error only when the store fails or ctx is cancelled; the
-// summary then covers the work done so far.
+// If d.WaitNetwork reports the network down, Run records only that as the
+// NetworkSource run and does nothing else, so every source stays due for the
+// next scan, and sets Summary.NetworkDown. Run returns an error only when the store fails or ctx is
+// cancelled; the summary then covers the work done so far.
 func Run(ctx context.Context, d Deps) (Summary, error) {
 	r := &runner{d: d, log: d.Log}
 	if d.Now != nil {
@@ -133,6 +142,13 @@ type runner struct {
 }
 
 func (r *runner) run(ctx context.Context) error {
+	up, err := r.waitNetwork(ctx)
+	if err != nil {
+		return fmt.Errorf("scan: %w", err)
+	}
+	if !up {
+		return nil
+	}
 	if err := r.d.Store.SyncConfigCompanies(ctx, r.d.CompanySeeds, r.now); err != nil {
 		return fmt.Errorf("scan: %w", err)
 	}
@@ -155,6 +171,27 @@ func (r *runner) run(ctx context.Context) error {
 		return fmt.Errorf("scan: rate: %w", err)
 	}
 	return nil
+}
+
+// waitNetwork runs d.WaitNetwork, records its outcome as the NetworkSource run
+// (so the page footer shows an outage), and reports whether the scan goes on.
+func (r *runner) waitNetwork(ctx context.Context) (bool, error) {
+	if r.d.WaitNetwork == nil {
+		return true, nil
+	}
+	waitErr := r.d.WaitNetwork(ctx)
+	if err := ctx.Err(); err != nil {
+		return false, err
+	}
+	if err := r.d.Store.RecordSourceRun(ctx, NetworkSource, r.now, 0, waitErr); err != nil {
+		return false, err
+	}
+	if waitErr != nil {
+		r.log.Warn("scan: network not ready; skipping this scan", "err", waitErr)
+		r.sum.NetworkDown = true
+		return false, nil
+	}
+	return true, nil
 }
 
 // dueTasks lists the boards and the non-ignored companies on enabled ATS whose

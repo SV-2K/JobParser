@@ -6,6 +6,7 @@ import (
 	"net"
 	"os"
 	"path/filepath"
+	"strings"
 	"time"
 
 	"go.yaml.in/yaml/v3"
@@ -65,10 +66,15 @@ type Server struct {
 	Addr string `yaml:"addr"`
 }
 
+// HTTP configures the shared HTTP client. Before fetching, a scan waits up to
+// NetworkWait for any of ProbeHosts to accept a TCP connection on port 443
+// (0 disables the wait).
 type HTTP struct {
-	UserAgent string        `yaml:"user_agent"`
-	Timeout   time.Duration `yaml:"timeout"`
-	MaxBodyMB int           `yaml:"max_body_mb"`
+	UserAgent   string        `yaml:"user_agent"`
+	Timeout     time.Duration `yaml:"timeout"`
+	MaxBodyMB   int           `yaml:"max_body_mb"`
+	NetworkWait time.Duration `yaml:"network_wait"`
+	ProbeHosts  []string      `yaml:"probe_hosts"`
 }
 
 type Sources struct {
@@ -161,7 +167,10 @@ func Default() Config {
 			},
 		},
 		Server: Server{Addr: "127.0.0.1:8742"},
-		HTTP:   HTTP{UserAgent: "JobParser/0.1 (personal job search tool)", Timeout: 30 * time.Second, MaxBodyMB: 25},
+		HTTP: HTTP{
+			UserAgent: "JobParser/0.1 (personal job search tool)", Timeout: 30 * time.Second, MaxBodyMB: 25,
+			NetworkWait: time.Minute, ProbeHosts: []string{"boards-api.greenhouse.io", "remoteok.com", "hn.algolia.com"},
+		},
 		Sources: Sources{
 			Boards: boards,
 			RSS: []Feed{
@@ -241,8 +250,37 @@ func (c *Config) validate() error {
 	if c.Rating.MaxPerDay < 0 {
 		return fmt.Errorf("rating.max_per_day must be >= 0")
 	}
+	if err := c.HTTP.validateNetworkWait(); err != nil {
+		return err
+	}
 	if b, ok := c.Sources.Boards["remotive"]; ok && b.Interval < minRemotiveInterval {
 		return fmt.Errorf("sources.boards.remotive.interval must be at least %s (remotive rate limit)", minRemotiveInterval)
+	}
+	return nil
+}
+
+// maxNetworkWait caps http.network_wait so a scan never holds the hourly slot.
+const maxNetworkWait = 10 * time.Minute
+
+// validateNetworkWait checks the pre-scan network wait. Every probe host must
+// be a bare host name or IP: one that can never be reached (a URL, a port, an
+// empty string) would skip every scan.
+func (h HTTP) validateNetworkWait() error {
+	if h.NetworkWait < 0 || h.NetworkWait > maxNetworkWait {
+		return fmt.Errorf("http.network_wait must be between 0s and %s", maxNetworkWait)
+	}
+	if h.NetworkWait == 0 {
+		return nil
+	}
+	if len(h.ProbeHosts) == 0 {
+		return fmt.Errorf("http.probe_hosts must list at least one host while http.network_wait is set")
+	}
+	for _, host := range h.ProbeHosts {
+		bad := host == "" || strings.ContainsAny(host, " \t\r\n/") ||
+			(strings.Contains(host, ":") && net.ParseIP(host) == nil)
+		if bad {
+			return fmt.Errorf("http.probe_hosts: %q must be a bare host name or IP (no scheme, path or port)", host)
+		}
 	}
 	return nil
 }
