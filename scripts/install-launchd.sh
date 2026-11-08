@@ -27,7 +27,7 @@ if ! command -v claude >/dev/null 2>&1; then
 fi
 
 BIN="$ROOT/bin/jobparser"
-(cd "$ROOT" && go build -o "$BIN" "$ROOT")
+"$ROOT/scripts/build.sh" # signs the binary when the local certificate exists
 
 mkdir -p "$DATA/logs"
 AGENT_PATH="$(dirname "$(command -v claude)"):/usr/local/bin:/usr/bin:/bin"
