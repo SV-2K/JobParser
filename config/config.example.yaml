@@ -42,6 +42,13 @@ http:
   user_agent: "JobParser/0.1 (personal job search tool)"
   timeout: 30s
   max_body_mb: 25
+  # Before fetching, wait up to network_wait (max 10m) until a TCP connection
+  # to port 443 of any probe host opens. macOS starts a missed hourly scan the
+  # moment it wakes, before the network is up; a scan that never sees the
+  # network fetches nothing, keeps every source due for the next one and shows
+  # "failing: network" in the page footer. 0s disables the wait.
+  network_wait: 1m
+  probe_hosts: [boards-api.greenhouse.io, remoteok.com, hn.algolia.com]
 
 # Entries are merged field by field over the defaults, so you may set only
 # the keys you want to change (e.g. boards: {themuse: {enabled: true}}).

@@ -1,6 +1,7 @@
 package cli
 
 import (
+	"context"
 	"fmt"
 	"path/filepath"
 	"time"
@@ -15,6 +16,25 @@ import (
 	"JobParser/internal/sources/boards"
 	"JobParser/internal/store"
 )
+
+// The pre-scan network wait retries its probes every probeInterval and gives
+// up on a single probe after probeTimeout.
+const (
+	probeInterval = 2 * time.Second
+	probeTimeout  = 5 * time.Second
+)
+
+// networkWait returns the pre-scan network wait from config: a TCP connect to
+// port 443 of any probe host. It is nil when http.network_wait is 0.
+func networkWait(cfg *config.Config) func(context.Context) error {
+	if cfg.HTTP.NetworkWait <= 0 {
+		return nil
+	}
+	return sources.NetworkWait{
+		Probe: sources.TCPProbe("443"), Hosts: cfg.HTTP.ProbeHosts,
+		Timeout: cfg.HTTP.NetworkWait, Interval: probeInterval, ProbeTimeout: probeTimeout,
+	}.Wait
+}
 
 // newClient builds the shared HTTP client from config.
 func newClient(cfg *config.Config) *sources.Client {
@@ -83,5 +103,6 @@ func buildDeps(cfg *config.Config, sec config.Secrets, st *store.Store, profile 
 		MaxPerRun:    cfg.Rating.MaxPerRun,
 		MaxPerDay:    cfg.Rating.MaxPerDay,
 		Now:          time.Now,
+		WaitNetwork:  networkWait(cfg),
 	}, nil
 }

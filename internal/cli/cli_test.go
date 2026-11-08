@@ -151,6 +151,21 @@ func TestBuildBoardsHonorsEnabled(t *testing.T) {
 	}
 }
 
+func TestBuildDepsNetworkWait(t *testing.T) {
+	cfg := config.Default()
+	deps, err := buildDeps(&cfg, config.Secrets{}, nil, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if deps.WaitNetwork == nil {
+		t.Error("default config: WaitNetwork is nil, want the network wait")
+	}
+	cfg.HTTP.NetworkWait = 0
+	if deps, err = buildDeps(&cfg, config.Secrets{}, nil, ""); err != nil || deps.WaitNetwork != nil {
+		t.Errorf("network_wait 0: WaitNetwork set = %v, err = %v; want nil", deps.WaitNetwork != nil, err)
+	}
+}
+
 func TestBuildATSEnabledOnly(t *testing.T) {
 	cfg := config.Default()
 	a := cfg.Sources.ATS["lever"]
