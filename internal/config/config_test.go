@@ -3,6 +3,7 @@ package config
 import (
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -72,6 +73,26 @@ func TestLoadOverlaysDefaults(t *testing.T) {
 	}
 }
 
+func TestDefaultExcludesUkraine(t *testing.T) {
+	d := Default()
+	for _, f := range d.Sources.RSS {
+		if f.Name == "dou" || f.Name == "djinni" {
+			t.Errorf("default feed %q is a Ukrainian site", f.Name)
+		}
+	}
+	p := filepath.Join(t.TempDir(), "config.yaml")
+	writeFile(t, p, "filter:\n  include: [go]\n")
+	cfg, err := Load(p)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{"Ukraine", "Україна", "Kyiv", "Київ", "Lviv", "Odesa"} {
+		if !slices.Contains(cfg.Filter.ExcludeLocations, want) {
+			t.Errorf("filter.exclude_locations = %v, missing %q", cfg.Filter.ExcludeLocations, want)
+		}
+	}
+}
+
 func TestLoadNetworkWait(t *testing.T) {
 	p := filepath.Join(t.TempDir(), "config.yaml")
 	writeFile(t, p, "http:\n  timeout: 10s\n")
@@ -95,7 +116,7 @@ func TestLoadMergesPartialSourceEntries(t *testing.T) {
     themuse: {enabled: true}
     custom: {enabled: true, interval: 2h}
   rss:
-    - name: dou
+    - name: jobspresso
       enabled: false
     - name: mine
       url: https://example.com/feed
@@ -118,23 +139,23 @@ func TestLoadMergesPartialSourceEntries(t *testing.T) {
 	if cfg.Sources.Boards["remoteok"].Interval != time.Hour {
 		t.Error("untouched board lost its default")
 	}
-	var dou, mine *Feed
+	var jobspresso, mine *Feed
 	for i := range cfg.Sources.RSS {
 		switch cfg.Sources.RSS[i].Name {
-		case "dou":
-			dou = &cfg.Sources.RSS[i]
+		case "jobspresso":
+			jobspresso = &cfg.Sources.RSS[i]
 		case "mine":
 			mine = &cfg.Sources.RSS[i]
 		}
 	}
-	if dou == nil || dou.Enabled || dou.URL == "" || dou.TitleFormat != "free_text" || dou.Interval != time.Hour {
-		t.Errorf("dou = %+v", dou)
+	if jobspresso == nil || jobspresso.Enabled || jobspresso.URL == "" || jobspresso.TitleFormat != "free_text" || jobspresso.Interval != time.Hour {
+		t.Errorf("jobspresso = %+v", jobspresso)
 	}
 	if mine == nil || mine.Interval != 3*time.Hour {
 		t.Errorf("mine = %+v", mine)
 	}
-	if len(cfg.Sources.RSS) != 6 {
-		t.Errorf("rss len = %d, want 6", len(cfg.Sources.RSS))
+	if len(cfg.Sources.RSS) != 4 {
+		t.Errorf("rss len = %d, want 4", len(cfg.Sources.RSS))
 	}
 	w := cfg.Sources.ATS["workday"]
 	if w.SearchText != "rust" || !w.Enabled || w.Interval != time.Hour {

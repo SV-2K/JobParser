@@ -34,6 +34,11 @@ filter:
             front-end, front end, ios, android, mobile, data scientist, data analyst,
             machine learning, qa, tester, intern, internship, junior, working student,
             werkstudent, hr, finance, legal]
+  # Jobs whose location names one of these places are hidden and never rated
+  # (whole words, any case; "Remote: Poland, Ukraine" counts). Default: Ukraine
+  # and its larger cities in English, Ukrainian and Russian spellings. Set [] to
+  # show every location.
+  # exclude_locations: [Ukraine, Україна, Kyiv, Київ, Lviv, Kharkiv, Odesa, ...]
 
 server:
   addr: 127.0.0.1:8742          # must be loopback
@@ -67,8 +72,6 @@ sources:
   rss:                          # matched by name; a new name is appended
     - {name: weworkremotely, url: "https://weworkremotely.com/categories/remote-back-end-programming-jobs.rss", enabled: true, interval: 1h, title_format: "company: title"}
     - {name: jobspresso,     url: "https://jobspresso.co/feed/?post_type=job_listing", enabled: true, interval: 1h, title_format: free_text}
-    - {name: dou,            url: "https://jobs.dou.ua/vacancies/feeds/?category=Golang", enabled: true, interval: 1h, title_format: free_text}
-    - {name: djinni,         url: "https://djinni.co/jobs/rss/?primary_keyword=Golang", enabled: true, interval: 1h, title_format: free_text}
     - {name: golangprojects, url: "https://www.golangprojects.com/rss.xml", enabled: true, interval: 1h, title_format: free_text}
   ats:                          # careers-page systems
     greenhouse:      {enabled: true, interval: 1h}

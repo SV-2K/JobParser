@@ -83,7 +83,8 @@ func (f *fakeCompanySource) Calls(slug string) int {
 
 // fakeDetailer records the ids it details and fills Description, or fails with err.
 type fakeDetailer struct {
-	err error
+	err      error
+	location string // set on detailed postings when not empty
 
 	mu  sync.Mutex
 	ids []string
@@ -97,6 +98,9 @@ func (f *fakeDetailer) Detail(_ context.Context, p job.Posting) (job.Posting, er
 		return job.Posting{}, f.err
 	}
 	p.Description = "detailed description"
+	if f.location != "" {
+		p.Location = f.location
+	}
 	return p, nil
 }
 

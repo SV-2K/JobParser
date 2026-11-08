@@ -166,6 +166,17 @@ func TestBuildDepsNetworkWait(t *testing.T) {
 	}
 }
 
+func TestBuildDepsLocationFilter(t *testing.T) {
+	cfg := config.Default()
+	deps, err := buildDeps(&cfg, config.Secrets{}, nil, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if deps.Location.Pass("Kyiv, Ukraine") || !deps.Location.Pass("Belgrade, Serbia") {
+		t.Error("default deps must hide Ukraine-based jobs and keep others")
+	}
+}
+
 func TestBuildATSEnabledOnly(t *testing.T) {
 	cfg := config.Default()
 	a := cfg.Sources.ATS["lever"]

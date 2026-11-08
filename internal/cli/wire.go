@@ -97,6 +97,7 @@ func buildDeps(cfg *config.Config, sec config.Secrets, st *store.Store, profile 
 		CompanySeeds: cfg.Companies,
 		Discovery:    cfg.Discovery,
 		Filter:       filter.NewTitle(cfg.Filter.Include, cfg.Filter.Exclude),
+		Location:     filter.NewLocation(cfg.Filter.ExcludeLocations),
 		Rater:        claudecli.New(cfg.LLM, filepath.Join(cfg.DataDir, "claude-work"), sec),
 		Profile:      profile,
 		Prefs:        rating.Prefs{HomeCountry: cfg.Person.HomeCountry, HomeCity: cfg.Person.HomeCity, Role: cfg.Person.Role},

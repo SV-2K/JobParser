@@ -60,6 +60,9 @@ type Rating struct {
 type Filter struct {
 	Include []string `yaml:"include"`
 	Exclude []string `yaml:"exclude"`
+	// ExcludeLocations hides jobs whose location names any of these places
+	// (whole words, any case); such jobs are never rated.
+	ExcludeLocations []string `yaml:"exclude_locations"`
 }
 
 type Server struct {
@@ -165,6 +168,7 @@ func Default() Config {
 				"machine learning", "qa", "tester", "intern", "internship", "junior", "working student",
 				"werkstudent", "hr", "finance", "legal",
 			},
+			ExcludeLocations: ukrainePlaces(),
 		},
 		Server: Server{Addr: "127.0.0.1:8742"},
 		HTTP: HTTP{
@@ -176,13 +180,27 @@ func Default() Config {
 			RSS: []Feed{
 				feed("weworkremotely", "https://weworkremotely.com/categories/remote-back-end-programming-jobs.rss", "company: title"),
 				feed("jobspresso", "https://jobspresso.co/feed/?post_type=job_listing", "free_text"),
-				feed("dou", "https://jobs.dou.ua/vacancies/feeds/?category=Golang", "free_text"),
-				feed("djinni", "https://djinni.co/jobs/rss/?primary_keyword=Golang", "free_text"),
 				feed("golangprojects", "https://www.golangprojects.com/rss.xml", "free_text"),
 			},
 			ATS: ats,
 		},
 		Discovery: Discovery{Enabled: true, Interval: 6 * time.Hour, QuietAfterDays: 30, QuietInterval: 24 * time.Hour},
+	}
+}
+
+// ukrainePlaces names Ukraine and its larger cities in English, Ukrainian and
+// common Russian spellings: the default filter.exclude_locations.
+func ukrainePlaces() []string {
+	return []string{
+		"Ukraine", "Україна", "Украина",
+		"Kyiv", "Kiev", "Київ", "Киев", "Kharkiv", "Kharkov", "Харків", "Харьков",
+		"Odesa", "Odessa", "Одеса", "Одесса", "Lviv", "Lvov", "Львів", "Львов",
+		"Dnipro", "Dnipropetrovsk", "Дніпро", "Днепр", "Zaporizhzhia", "Zaporizhia", "Zaporozhye", "Запоріжжя",
+		"Vinnytsia", "Вінниця", "Ivano-Frankivsk", "Івано-Франківськ", "Ternopil", "Тернопіль",
+		"Chernivtsi", "Чернівці", "Uzhhorod", "Ужгород", "Lutsk", "Луцьк", "Rivne", "Рівне",
+		"Poltava", "Полтава", "Cherkasy", "Черкаси", "Chernihiv", "Чернігів", "Sumy", "Суми",
+		"Zhytomyr", "Житомир", "Mykolaiv", "Миколаїв", "Kherson", "Херсон",
+		"Khmelnytskyi", "Хмельницький", "Kropyvnytskyi", "Кропивницький",
 	}
 }
 

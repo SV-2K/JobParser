@@ -160,11 +160,12 @@ func TestDisplayName(t *testing.T) {
 		"remoteok": "Remote OK", "remotive": "Remotive", "jobicy": "Jobicy", "himalayas": "Himalayas",
 		"workingnomads": "Working Nomads", "arbeitnow": "Arbeitnow", "landingjobs": "Landing.jobs",
 		"nofluffjobs": "No Fluff Jobs", "hackernews": "Hacker News", "themuse": "The Muse",
-		"weworkremotely": "We Work Remotely", "jobspresso": "Jobspresso", "dou": "DOU",
-		"djinni": "Djinni", "golangprojects": "Golangprojects",
-		"greenhouse": "Greenhouse", "lever": "Lever", "ashby": "Ashby", "workable": "Workable",
+		"weworkremotely": "We Work Remotely", "jobspresso": "Jobspresso",
+		"golangprojects": "Golangprojects",
+		"greenhouse":     "Greenhouse", "lever": "Lever", "ashby": "Ashby", "workable": "Workable",
 		"smartrecruiters": "SmartRecruiters", "recruitee": "Recruitee", "personio": "Personio",
-		"breezy": "Breezy", "workday": "Workday", "claude": "Claude",
+		"breezy": "Breezy", "workday": "Workday", "claude": "Claude", "network": "Network",
+		"dou": "dou", "djinni": "djinni",
 		"somethingelse": "somethingelse",
 	}
 	for in, want := range cases {
