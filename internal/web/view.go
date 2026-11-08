@@ -4,7 +4,6 @@ import (
 	"fmt"
 	"net/http"
 	"net/url"
-	"sort"
 	"strconv"
 	"strings"
 	"time"
@@ -25,7 +24,7 @@ type query struct {
 	Statuses             []string
 	MinScore             string
 	Skipped              bool
-	Sort                 string
+	Sort, Dir            string // a sortColumns key; "asc" or "desc"
 }
 
 var validStatuses = []string{store.StatusNew, store.StatusViewed, store.StatusApplied}
@@ -38,9 +37,13 @@ func parseQuery(r *http.Request) query {
 		MinScore: strings.TrimSpace(v.Get("min_score")),
 		Skipped:  v.Get("skipped") == "1",
 		Sort:     v.Get("sort"),
+		Dir:      v.Get("dir"),
 	}
-	if q.Sort != "posted" {
-		q.Sort = "score"
+	if defaultDir(q.Sort) == "" {
+		q.Sort, q.Dir = "score", ""
+	}
+	if q.Dir != "asc" && q.Dir != "desc" {
+		q.Dir = defaultDir(q.Sort)
 	}
 	if _, err := time.ParseInLocation(dateLayout, v.Get("posted_from"), time.Local); err == nil {
 		q.PostedFrom = v.Get("posted_from")
@@ -96,7 +99,7 @@ type rowView struct {
 	ScoreClass  string
 	Rank        int // 0 rated, 1 pending/failed, 2 skipped
 	ScoreNum    int
-	Sort        time.Time
+	Sort        time.Time // posted date, or first seen when unknown
 	IsNew       bool
 	StatusLabel string
 	Applied     bool
@@ -107,6 +110,9 @@ type rowView struct {
 	SkipReasons []string
 	Skipped     bool
 	Unrated     string
+
+	salary job.Salary // sort keys
+	status string
 }
 
 type sourceLink struct{ Name, URL string }
@@ -122,6 +128,7 @@ func buildRow(j store.JobRow, cfg *config.Config, now time.Time) rowView {
 		ID: j.ID, Title: j.Title, Company: j.Company, Location: j.Location,
 		Salary: j.Salary.Display(), IsNew: j.Status == store.StatusNew,
 		Applied: j.Status == store.StatusApplied, Skipped: j.State == store.StateSkipped,
+		salary: j.Salary, status: j.Status,
 	}
 	rv.StatusLabel = strings.ToUpper(j.Status[:1]) + j.Status[1:]
 	if rv.Applied {
@@ -189,18 +196,7 @@ func buildRows(jobs []store.JobRow, q query, cfg *config.Config, now time.Time) 
 		}
 		rows = append(rows, rv)
 	}
-	sort.SliceStable(rows, func(a, b int) bool {
-		x, y := rows[a], rows[b]
-		if q.Sort == "score" {
-			if x.Rank != y.Rank {
-				return x.Rank < y.Rank
-			}
-			if x.Rank == 0 && x.ScoreNum != y.ScoreNum {
-				return x.ScoreNum > y.ScoreNum
-			}
-		}
-		return x.Sort.After(y.Sort)
-	})
+	sortRows(rows, q)
 	return rows
 }
 
@@ -284,6 +280,7 @@ func truncate(s string, n int) string {
 // pageData is the template input.
 type pageData struct {
 	Q            query
+	Columns      []columnView
 	Rows         []rowView
 	Companies    []string
 	SkippedCount int

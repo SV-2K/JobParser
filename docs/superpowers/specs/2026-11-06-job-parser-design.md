@@ -79,8 +79,8 @@ rating weights) must live in config, not code.
 | Arbeitnow | `GET https://www.arbeitnow.com/api/job-board-api` (`?remote=true`) | Mostly Germany. About 2.5 MB per page. |
 | Landing.jobs | `GET https://landing.jobs/api/v1/jobs` | Europe-focused. Includes salary fields. |
 | No Fluff Jobs | `GET https://nofluffjobs.com/api/posting` | Poland. Always states a salary. The unfiltered response was **135 MB**, so a filtered query is needed. |
-| DOU | RSS `https://jobs.dou.ua/vacancies/feeds/?category=Golang` | Ukraine. |
-| Djinni | RSS `https://djinni.co/jobs/rss/?primary_keyword=Golang` | Ukraine and Eastern Europe. |
+| ~~DOU~~ | ~~RSS `https://jobs.dou.ua/vacancies/feeds/?category=Golang`~~ | **Removed 2026-11-08:** the user does not apply to jobs in Ukraine. `filter.exclude_locations` now hides Ukraine-based jobs from every board. |
+| ~~Djinni~~ | ~~RSS `https://djinni.co/jobs/rss/?primary_keyword=Golang`~~ | **Removed 2026-11-08** for the same reason. |
 | Golangprojects | RSS `https://www.golangprojects.com/rss.xml` | Go-only board. |
 | Hacker News "Who is hiring?" | `GET https://hn.algolia.com/api/v1/search_by_date?tags=story,author_whoishiring` to find the monthly thread, then its comments | Each top-level comment is one job, written as free text. |
 | The Muse | `GET https://www.themuse.com/api/public/jobs` | Mostly US. **Disabled by default.** |

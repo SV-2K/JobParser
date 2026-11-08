@@ -51,6 +51,7 @@ type Deps struct {
 	CompanySeeds map[string][]string
 	Discovery    config.Discovery
 	Filter       *filter.Title
+	Location     *filter.Location // nil passes every location
 	Rater        rating.Rater
 	Profile      string
 	Prefs        rating.Prefs
@@ -68,7 +69,7 @@ type Summary struct {
 	Fetched        int    // postings received from sources
 	New            int    // jobs inserted, filtered ones included
 	Merged         int    // postings attached to an existing job
-	Filtered       int    // inserted jobs that failed the title filter
+	Filtered       int    // inserted jobs that failed the title or location filter
 	Rated          int    // jobs rated
 	Skipped        int    // jobs rated as skip
 	RatingFailures int    // per-job rating failures (one attempt counted each)
@@ -284,10 +285,11 @@ func (r *runner) record(ctx context.Context, t fetchTask, count int, relevant bo
 	return r.d.Store.RecordCompanyPoll(ctx, t.company.ATS, t.company.Slug, r.now, relevant, fetchErr)
 }
 
-// ingest stores one posting unless it is known: it applies the title filter,
-// details a new passing posting, ingests it and discovers companies from a new
-// passing job. Errors are logged and skip only this posting. It reports
-// whether the posting was new, passed the filter and was stored.
+// ingest stores one posting unless it is known: it applies the title and
+// location filters, details a new passing posting, ingests it and discovers
+// companies from a new passing job. Errors are logged and skip only this
+// posting. It reports whether the posting was new, passed the filters and was
+// stored.
 func (r *runner) ingest(ctx context.Context, t fetchTask, p job.Posting) bool {
 	log := r.log.With("source", t.String(), "id", p.SourceJobID)
 	known, err := r.d.Store.Known(ctx, p.Source, p.SourceJobID)
@@ -298,12 +300,13 @@ func (r *runner) ingest(ctx context.Context, t fetchTask, p job.Posting) bool {
 	if known {
 		return false
 	}
-	passed := r.d.Filter.Pass(p.Title)
+	passed := r.d.Filter.Pass(p.Title) && r.locationOK(p)
 	if det, ok := t.detailer(); ok && passed {
 		if detailed, err := det.Detail(ctx, p); err != nil {
 			log.Warn("scan: detail failed, keeping posting", "err", err)
 		} else {
 			p = detailed
+			passed = r.locationOK(p) // the detail may name the location
 		}
 	}
 	_, outcome, err := r.d.Store.Ingest(ctx, p, passed, r.now)
@@ -325,6 +328,16 @@ func (r *runner) ingest(ctx context.Context, t fetchTask, p job.Posting) bool {
 		return false
 	}
 	return passed
+}
+
+// locationOK reports whether p passes the location filter. Free-text sources
+// (Hacker News, RSS feeds) have no location field and name the place in the
+// title, so the title is checked when the location is missing.
+func (r *runner) locationOK(p job.Posting) bool {
+	if !r.d.Location.Pass(p.Location) {
+		return false
+	}
+	return (p.Location != "" && !p.FreeText) || r.d.Location.Pass(p.Title)
 }
 
 // discover adds the careers pages on enabled ATS linked from a new passing job

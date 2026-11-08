@@ -60,6 +60,9 @@ type Rating struct {
 type Filter struct {
 	Include []string `yaml:"include"`
 	Exclude []string `yaml:"exclude"`
+	// ExcludeLocations hides jobs whose location names any of these places
+	// (whole words, any case); such jobs are never rated.
+	ExcludeLocations []string `yaml:"exclude_locations"`
 }
 
 type Server struct {
@@ -165,6 +168,7 @@ func Default() Config {
 				"machine learning", "qa", "tester", "intern", "internship", "junior", "working student",
 				"werkstudent", "hr", "finance", "legal",
 			},
+			ExcludeLocations: ukrainePlaces(),
 		},
 		Server: Server{Addr: "127.0.0.1:8742"},
 		HTTP: HTTP{
@@ -176,13 +180,39 @@ func Default() Config {
 			RSS: []Feed{
 				feed("weworkremotely", "https://weworkremotely.com/categories/remote-back-end-programming-jobs.rss", "company: title"),
 				feed("jobspresso", "https://jobspresso.co/feed/?post_type=job_listing", "free_text"),
-				feed("dou", "https://jobs.dou.ua/vacancies/feeds/?category=Golang", "free_text"),
-				feed("djinni", "https://djinni.co/jobs/rss/?primary_keyword=Golang", "free_text"),
 				feed("golangprojects", "https://www.golangprojects.com/rss.xml", "free_text"),
 			},
 			ATS: ats,
 		},
 		Discovery: Discovery{Enabled: true, Interval: 6 * time.Hour, QuietAfterDays: 30, QuietInterval: 24 * time.Hour},
+	}
+}
+
+// ukrainePlaces names Ukraine and its larger cities: English spellings, then
+// Ukrainian and Russian ones, each also in the locative case that Cyrillic
+// boards use ("в Україні", "у Києві", "в Украине"). It is the default
+// filter.exclude_locations.
+func ukrainePlaces() []string {
+	return []string{
+		"Ukraine", "Україна", "Україні", "Украина", "Украине",
+		"Kyiv", "Kiev", "Київ", "Києві", "Киев", "Киеве",
+		"Kharkiv", "Kharkov", "Харків", "Харкові", "Харьков", "Харькове",
+		"Odesa", "Odessa", "Одеса", "Одесі", "Одесса", "Одессе",
+		"Lviv", "Lvov", "Львів", "Львові", "Львов", "Львове",
+		"Dnipro", "Dnipropetrovsk", "Дніпро", "Дніпрі", "Днепр", "Днепре",
+		"Zaporizhzhia", "Zaporizhia", "Zaporozhye", "Запоріжжя", "Запоріжжі", "Запорожье",
+		"Kryvyi Rih", "Krivoy Rog", "Кривий Ріг", "Кривой Рог",
+		"Mariupol", "Маріуполь", "Мариуполь", "Donetsk", "Донецьк", "Донецк",
+		"Luhansk", "Lugansk", "Луганськ", "Луганск",
+		"Vinnytsia", "Vinnitsa", "Вінниця", "Вінниці", "Винница",
+		"Ivano-Frankivsk", "Івано-Франківськ", "Ивано-Франковск",
+		"Ternopil", "Тернопіль", "Тернополь", "Chernivtsi", "Чернівці", "Черновцы",
+		"Uzhhorod", "Ужгород", "Lutsk", "Луцьк", "Луцк", "Rivne", "Рівне",
+		"Poltava", "Полтава", "Cherkasy", "Черкаси", "Черкассы", "Chernihiv", "Чернігів", "Чернигов",
+		"Sumy", "Суми", "Сумы", "Zhytomyr", "Житомир", "Mykolaiv", "Миколаїв", "Kherson", "Херсон",
+		"Khmelnytskyi", "Хмельницький", "Хмельницкий", "Kropyvnytskyi", "Кропивницький", "Кропивницкий",
+		"Kremenchuk", "Кременчук", "Bila Tserkva", "Біла Церква", "Белая Церковь",
+		"Kramatorsk", "Краматорськ", "Краматорск",
 	}
 }
 
