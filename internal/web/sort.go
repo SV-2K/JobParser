@@ -102,16 +102,18 @@ var sorters = map[string]sorter{
 	"salary":   {group: salaryGroup, fixed: salaryBucket, cmp: func(a, b rowView) int { return cmp.Compare(salaryTop(a), salaryTop(b)) }},
 }
 
-// textSorter orders case-insensitively, empty values last.
+// textSorter orders case-insensitively and ignoring outer spaces, empty
+// values last.
 func textSorter(field func(rowView) string) sorter {
+	key := func(r rowView) string { return strings.ToLower(strings.TrimSpace(field(r))) }
 	return sorter{
 		group: func(r rowView) int {
-			if strings.TrimSpace(field(r)) == "" {
+			if key(r) == "" {
 				return 1
 			}
 			return 0
 		},
-		cmp: func(a, b rowView) int { return strings.Compare(strings.ToLower(field(a)), strings.ToLower(field(b))) },
+		cmp: func(a, b rowView) int { return strings.Compare(key(a), key(b)) },
 	}
 }
 
@@ -134,7 +136,8 @@ func statusRank(status string) int {
 	}
 }
 
-// salaryGroup puts stated amounts first, then free-text salaries, then none.
+// salaryGroup puts stated amounts first, then free-text salaries (and amounts
+// with no currency, which cannot be grouped), then none.
 func salaryGroup(r rowView) int {
 	switch {
 	case r.salary.Currency != "" && salaryTop(r) > 0:
@@ -176,9 +179,13 @@ func salaryTop(r rowView) float64 {
 	return max(r.salary.Max, r.salary.Min)
 }
 
-// sortRows orders rows by q.Sort in q.Dir. Ties fall back to newest posted.
+// sortRows orders rows by q.Sort in q.Dir; an unknown column sorts by score.
+// Ties fall back to newest posted, then the higher ID.
 func sortRows(rows []rowView, q query) {
-	s := sorters[q.Sort]
+	s, ok := sorters[q.Sort]
+	if !ok {
+		s, q.Dir = sorters["score"], defaultDir("score")
+	}
 	desc := q.Dir == "desc"
 	slices.SortStableFunc(rows, func(a, b rowView) int {
 		if s.group != nil {

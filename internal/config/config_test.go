@@ -86,7 +86,9 @@ func TestDefaultExcludesUkraine(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, want := range []string{"Ukraine", "Україна", "Kyiv", "Київ", "Lviv", "Odesa"} {
+	// Cyrillic boards inflect place names ("в Україні", "у Києві", "в Украине").
+	for _, want := range []string{"Ukraine", "Україна", "Україні", "Украине", "Kyiv", "Київ", "Києві", "Киеве",
+		"Lviv", "Odesa", "Mariupol", "Kryvyi Rih", "Запорожье"} {
 		if !slices.Contains(cfg.Filter.ExcludeLocations, want) {
 			t.Errorf("filter.exclude_locations = %v, missing %q", cfg.Filter.ExcludeLocations, want)
 		}

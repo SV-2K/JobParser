@@ -188,19 +188,31 @@ func Default() Config {
 	}
 }
 
-// ukrainePlaces names Ukraine and its larger cities in English, Ukrainian and
-// common Russian spellings: the default filter.exclude_locations.
+// ukrainePlaces names Ukraine and its larger cities: English spellings, then
+// Ukrainian and Russian ones, each also in the locative case that Cyrillic
+// boards use ("в Україні", "у Києві", "в Украине"). It is the default
+// filter.exclude_locations.
 func ukrainePlaces() []string {
 	return []string{
-		"Ukraine", "Україна", "Украина",
-		"Kyiv", "Kiev", "Київ", "Киев", "Kharkiv", "Kharkov", "Харків", "Харьков",
-		"Odesa", "Odessa", "Одеса", "Одесса", "Lviv", "Lvov", "Львів", "Львов",
-		"Dnipro", "Dnipropetrovsk", "Дніпро", "Днепр", "Zaporizhzhia", "Zaporizhia", "Zaporozhye", "Запоріжжя",
-		"Vinnytsia", "Вінниця", "Ivano-Frankivsk", "Івано-Франківськ", "Ternopil", "Тернопіль",
-		"Chernivtsi", "Чернівці", "Uzhhorod", "Ужгород", "Lutsk", "Луцьк", "Rivne", "Рівне",
-		"Poltava", "Полтава", "Cherkasy", "Черкаси", "Chernihiv", "Чернігів", "Sumy", "Суми",
-		"Zhytomyr", "Житомир", "Mykolaiv", "Миколаїв", "Kherson", "Херсон",
-		"Khmelnytskyi", "Хмельницький", "Kropyvnytskyi", "Кропивницький",
+		"Ukraine", "Україна", "Україні", "Украина", "Украине",
+		"Kyiv", "Kiev", "Київ", "Києві", "Киев", "Киеве",
+		"Kharkiv", "Kharkov", "Харків", "Харкові", "Харьков", "Харькове",
+		"Odesa", "Odessa", "Одеса", "Одесі", "Одесса", "Одессе",
+		"Lviv", "Lvov", "Львів", "Львові", "Львов", "Львове",
+		"Dnipro", "Dnipropetrovsk", "Дніпро", "Дніпрі", "Днепр", "Днепре",
+		"Zaporizhzhia", "Zaporizhia", "Zaporozhye", "Запоріжжя", "Запоріжжі", "Запорожье",
+		"Kryvyi Rih", "Krivoy Rog", "Кривий Ріг", "Кривой Рог",
+		"Mariupol", "Маріуполь", "Мариуполь", "Donetsk", "Донецьк", "Донецк",
+		"Luhansk", "Lugansk", "Луганськ", "Луганск",
+		"Vinnytsia", "Vinnitsa", "Вінниця", "Вінниці", "Винница",
+		"Ivano-Frankivsk", "Івано-Франківськ", "Ивано-Франковск",
+		"Ternopil", "Тернопіль", "Тернополь", "Chernivtsi", "Чернівці", "Черновцы",
+		"Uzhhorod", "Ужгород", "Lutsk", "Луцьк", "Луцк", "Rivne", "Рівне", "Ровно",
+		"Poltava", "Полтава", "Cherkasy", "Черкаси", "Черкассы", "Chernihiv", "Чернігів", "Чернигов",
+		"Sumy", "Суми", "Сумы", "Zhytomyr", "Житомир", "Mykolaiv", "Миколаїв", "Kherson", "Херсон",
+		"Khmelnytskyi", "Хмельницький", "Хмельницкий", "Kropyvnytskyi", "Кропивницький", "Кропивницкий",
+		"Kremenchuk", "Кременчук", "Bila Tserkva", "Біла Церква", "Белая Церковь",
+		"Kramatorsk", "Краматорськ", "Краматорск",
 	}
 }
 

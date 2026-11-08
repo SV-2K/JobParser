@@ -6,6 +6,7 @@ import (
 	"net/url"
 	"strings"
 	"testing"
+	"time"
 
 	"JobParser/internal/job"
 )
@@ -43,8 +44,9 @@ func assertOrder(t *testing.T, body string, titles ...string) {
 
 func TestSortByTextColumnKeepsEmptyLast(t *testing.T) {
 	e := newEnv(t)
-	e.addPosting(job.Posting{Title: "Job B", Company: "beta"})
-	e.addPosting(job.Posting{Title: "Job A", Company: "Alpha"})
+	// A case-sensitive compare would put "Beta" before "alpha".
+	e.addPosting(job.Posting{Title: "Job B", Company: "Beta"})
+	e.addPosting(job.Posting{Title: "Job A", Company: "alpha"})
 	e.addPosting(job.Posting{Title: "Job None"})
 	assertOrder(t, e.get("/?sort=company&dir=asc"), "Job A", "Job B", "Job None")
 	assertOrder(t, e.get("/?sort=company&dir=desc"), "Job B", "Job A", "Job None")
@@ -150,7 +152,8 @@ func TestHeaderRendersSortLinksAndKeepsSortInForm(t *testing.T) {
 	e := newEnv(t)
 	e.add("Some Job")
 	body := e.get("/?sort=posted&dir=asc")
-	if !strings.Contains(body, `aria-sort="ascending"`) || !strings.Contains(body, "▲") || !strings.Contains(body, "⇅") {
+	if !strings.Contains(body, `aria-sort="ascending"`) || !strings.Contains(body, `<span class="arrow" aria-hidden="true">▲</span>`) ||
+		!strings.Contains(body, `<span class="arrow faint" aria-hidden="true">⇅</span>`) {
 		t.Error("header must mark the sorted column and show faint arrows on the rest")
 	}
 	if !strings.Contains(body, `href="/?dir=asc&amp;sort=title`) {
@@ -162,5 +165,42 @@ func TestHeaderRendersSortLinksAndKeepsSortInForm(t *testing.T) {
 	}
 	if strings.Contains(body, "Sort: Rating") {
 		t.Error("the old sort dropdown is still rendered")
+	}
+}
+
+func ids(rows []rowView) []int64 {
+	out := make([]int64, len(rows))
+	for i, r := range rows {
+		out[i] = r.ID
+	}
+	return out
+}
+
+// Equal keys fall back to newest posted, then the higher ID, in both directions.
+func TestSortRowsTieBreak(t *testing.T) {
+	older, newer := now.Add(-48*time.Hour), now.Add(-24*time.Hour)
+	for _, dir := range []string{"asc", "desc"} {
+		rows := []rowView{{ID: 1, Company: "Acme", Sort: older}, {ID: 3, Company: "Acme", Sort: newer}, {ID: 2, Company: "Acme", Sort: newer}}
+		sortRows(rows, query{Sort: "company", Dir: dir})
+		if got := ids(rows); got[0] != 3 || got[1] != 2 || got[2] != 1 {
+			t.Errorf("dir %s: order = %v, want [3 2 1]", dir, got)
+		}
+	}
+}
+
+func TestSortRowsTrimsText(t *testing.T) {
+	rows := []rowView{{ID: 1, Company: " zeta"}, {ID: 2, Company: "Alpha"}}
+	sortRows(rows, query{Sort: "company", Dir: "asc"})
+	if got := ids(rows); got[0] != 2 {
+		t.Errorf("order = %v, want Alpha before \" zeta\"", got)
+	}
+}
+
+// A query that skipped parseQuery must not panic; it sorts by score.
+func TestSortRowsUnknownKeyFallsBackToScore(t *testing.T) {
+	rows := []rowView{{ID: 1, ScoreNum: 50}, {ID: 2, ScoreNum: 90}}
+	sortRows(rows, query{Sort: "bogus"})
+	if got := ids(rows); got[0] != 2 {
+		t.Errorf("order = %v, want the 90 first", got)
 	}
 }

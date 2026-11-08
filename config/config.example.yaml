@@ -35,9 +35,11 @@ filter:
             machine learning, qa, tester, intern, internship, junior, working student,
             werkstudent, hr, finance, legal]
   # Jobs whose location names one of these places are hidden and never rated
-  # (whole words, any case; "Remote: Poland, Ukraine" counts). Default: Ukraine
-  # and its larger cities in English, Ukrainian and Russian spellings. Set [] to
-  # show every location.
+  # (whole words, any case; "Remote: Poland, Ukraine" counts). Postings with no
+  # location field (Hacker News, RSS feeds) are checked by their title instead.
+  # Default: Ukraine and its larger cities in English, Ukrainian and Russian
+  # spellings, including the "в Україні" case forms. Set [] to show every
+  # location.
   # exclude_locations: [Ukraine, Україна, Kyiv, Київ, Lviv, Kharkiv, Odesa, ...]
 
 server:

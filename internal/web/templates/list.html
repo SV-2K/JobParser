@@ -30,7 +30,7 @@
 
 <table class="jp-table">
   <thead><tr>
-    {{range .Columns}}<th class="sortable{{if .Active}} active{{end}}"{{if .AriaSort}} aria-sort="{{.AriaSort}}"{{end}}><a href="{{.URL}}">{{.Label}}<span class="arrow{{if not .Active}} faint{{end}}">{{.Arrow}}</span></a></th>
+    {{range .Columns}}<th class="sortable{{if .Active}} active{{end}}"{{if .AriaSort}} aria-sort="{{.AriaSort}}"{{end}}><a href="{{.URL}}">{{.Label}}<span class="arrow{{if not .Active}} faint{{end}}" aria-hidden="true">{{.Arrow}}</span></a></th>
     {{end}}<th></th>
   </tr></thead>
   <tbody>

@@ -300,13 +300,13 @@ func (r *runner) ingest(ctx context.Context, t fetchTask, p job.Posting) bool {
 	if known {
 		return false
 	}
-	passed := r.d.Filter.Pass(p.Title) && r.d.Location.Pass(p.Location)
+	passed := r.d.Filter.Pass(p.Title) && r.locationOK(p)
 	if det, ok := t.detailer(); ok && passed {
 		if detailed, err := det.Detail(ctx, p); err != nil {
 			log.Warn("scan: detail failed, keeping posting", "err", err)
 		} else {
 			p = detailed
-			passed = r.d.Location.Pass(p.Location) // the detail may name the location
+			passed = r.locationOK(p) // the detail may name the location
 		}
 	}
 	_, outcome, err := r.d.Store.Ingest(ctx, p, passed, r.now)
@@ -328,6 +328,16 @@ func (r *runner) ingest(ctx context.Context, t fetchTask, p job.Posting) bool {
 		return false
 	}
 	return passed
+}
+
+// locationOK reports whether p passes the location filter. Free-text sources
+// (Hacker News, RSS feeds) have no location field and name the place in the
+// title, so the title is checked when the location is missing.
+func (r *runner) locationOK(p job.Posting) bool {
+	if !r.d.Location.Pass(p.Location) {
+		return false
+	}
+	return (p.Location != "" && !p.FreeText) || r.d.Location.Pass(p.Title)
 }
 
 // discover adds the careers pages on enabled ATS linked from a new passing job
