@@ -111,7 +111,7 @@ func (r runner) scan(ctx context.Context) error {
 	deps.Log = r.log
 	sum, err := scan.Run(ctx, deps)
 	r.log.Info("scan finished",
-		"fetched", sum.Fetched, "new", sum.New, "merged", sum.Merged, "filtered", sum.Filtered,
+		"fetched", sum.Fetched, "new", sum.New, "merged", sum.Merged, "filtered", sum.Filtered, "refiltered", sum.Refiltered,
 		"rated", sum.Rated, "skipped", sum.Skipped, "rating_failures", sum.RatingFailures,
 		"rating_error", sum.RatingError, "network_down", sum.NetworkDown)
 	return err

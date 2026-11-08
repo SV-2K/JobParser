@@ -70,6 +70,7 @@ type Summary struct {
 	New            int    // jobs inserted, filtered ones included
 	Merged         int    // postings attached to an existing job
 	Filtered       int    // inserted jobs that failed the title or location filter
+	Refiltered     int    // stored unrated jobs hidden because the filters now reject them
 	Rated          int    // jobs rated
 	Skipped        int    // jobs rated as skip
 	RatingFailures int    // per-job rating failures (one attempt counted each)
@@ -167,6 +168,9 @@ func (r *runner) run(ctx context.Context) error {
 		if err := r.ingestResult(ctx, res); err != nil {
 			return fmt.Errorf("scan: %w", err)
 		}
+	}
+	if err := r.refilter(ctx); err != nil {
+		return fmt.Errorf("scan: refilter: %w", err)
 	}
 	if err := r.rate(ctx); err != nil {
 		return fmt.Errorf("scan: rate: %w", err)
