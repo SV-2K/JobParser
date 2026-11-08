@@ -207,7 +207,7 @@ func ukrainePlaces() []string {
 		"Vinnytsia", "Vinnitsa", "Вінниця", "Вінниці", "Винница",
 		"Ivano-Frankivsk", "Івано-Франківськ", "Ивано-Франковск",
 		"Ternopil", "Тернопіль", "Тернополь", "Chernivtsi", "Чернівці", "Черновцы",
-		"Uzhhorod", "Ужгород", "Lutsk", "Луцьк", "Луцк", "Rivne", "Рівне", "Ровно",
+		"Uzhhorod", "Ужгород", "Lutsk", "Луцьк", "Луцк", "Rivne", "Рівне",
 		"Poltava", "Полтава", "Cherkasy", "Черкаси", "Черкассы", "Chernihiv", "Чернігів", "Чернигов",
 		"Sumy", "Суми", "Сумы", "Zhytomyr", "Житомир", "Mykolaiv", "Миколаїв", "Kherson", "Херсон",
 		"Khmelnytskyi", "Хмельницький", "Хмельницкий", "Kropyvnytskyi", "Кропивницький", "Кропивницкий",

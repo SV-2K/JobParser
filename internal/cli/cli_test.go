@@ -172,8 +172,17 @@ func TestBuildDepsLocationFilter(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if deps.Location.Pass("Kyiv, Ukraine") || !deps.Location.Pass("Belgrade, Serbia") {
-		t.Error("default deps must hide Ukraine-based jobs and keep others")
+	for _, hidden := range []string{"Kyiv, Ukraine", "Senior Go Developer в Sombra, Київ, Львів", "Remote (у Києві)",
+		"Mariupol", "Remote: Poland, Ukraine", "Kryvyi Rih office"} {
+		if deps.Location.Pass(hidden) {
+			t.Errorf("default deps show %q, want it hidden", hidden)
+		}
+	}
+	// "ровно" is an ordinary Russian word ("exactly"), not only the old name of Rivne.
+	for _, shown := range []string{"Belgrade, Serbia", "Berlin", "Start ровно в 9:00, remote", "Kievit Labs, Amsterdam"} {
+		if !deps.Location.Pass(shown) {
+			t.Errorf("default deps hide %q, want it shown", shown)
+		}
 	}
 }
 
