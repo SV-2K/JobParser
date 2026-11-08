@@ -17,6 +17,11 @@ a { color:var(--accent); text-decoration:none; }
 .jp-filters .narrow { width:3.5rem; }
 .jp-table { width:100%; border-collapse:collapse; font-size:.82rem; }
 .jp-table th { text-align:left; font-weight:600; color:var(--text-secondary); font-size:.72rem; text-transform:uppercase; letter-spacing:.03em; padding:.35rem .4rem; border-bottom:1px solid var(--border); }
+.jp-table th.sortable a { color:inherit; white-space:nowrap; }
+.jp-table th.sortable a:hover { color:var(--text); }
+.jp-table th.active a { color:var(--accent); }
+.jp-table th .arrow { margin-left:3px; }
+.jp-table th .arrow.faint { color:var(--text-tertiary); }
 .jp-table td { padding:.45rem .4rem; border-bottom:1px solid var(--border); vertical-align:middle; }
 .jp-row { cursor:pointer; }
 .jp-row:hover { background:var(--bg-secondary); }

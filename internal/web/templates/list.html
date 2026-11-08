@@ -23,15 +23,16 @@
     <label><input type="checkbox" name="status" value="applied"{{if has .Q.Statuses "applied"}} checked{{end}}> Applied</label>
   </span>
   <label class="f"><input type="checkbox" name="skipped" value="1"{{if .Q.Skipped}} checked{{end}}> Show skipped ({{.SkippedCount}})</label>
-  <select class="f on right" name="sort">
-    <option value="score"{{if eq .Q.Sort "score"}} selected{{end}}>Sort: Rating ↓</option>
-    <option value="posted"{{if eq .Q.Sort "posted"}} selected{{end}}>Sort: Posted ↓</option>
-  </select>
-  <button class="jp-btn primary" type="submit">Apply</button>
+  <input type="hidden" name="sort" value="{{.Q.Sort}}">
+  <input type="hidden" name="dir" value="{{.Q.Dir}}">
+  <button class="jp-btn primary right" type="submit">Apply</button>
 </form>
 
 <table class="jp-table">
-  <thead><tr><th>Score</th><th>Job</th><th>Company</th><th>Location</th><th>Salary</th><th>Posted</th><th>Found on</th><th>Status</th><th></th></tr></thead>
+  <thead><tr>
+    {{range .Columns}}<th class="sortable{{if .Active}} active{{end}}"{{if .AriaSort}} aria-sort="{{.AriaSort}}"{{end}}><a href="{{.URL}}">{{.Label}}<span class="arrow{{if not .Active}} faint{{end}}">{{.Arrow}}</span></a></th>
+    {{end}}<th></th>
+  </tr></thead>
   <tbody>
   {{range .Rows}}
   <tr class="jp-row{{if .IsNew}} jp-new{{end}}{{if .Skipped}} jp-skipped{{end}}">

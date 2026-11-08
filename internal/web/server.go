@@ -122,7 +122,7 @@ func (s *Server) handleList(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	data := pageData{
-		Q: q, Rows: buildRows(jobs, q, s.cfg, now), Companies: names, SkippedCount: skipped,
+		Q: q, Columns: q.columns(), Rows: buildRows(jobs, q, s.cfg, now), Companies: names, SkippedCount: skipped,
 		Footer: buildFooter(runs, companies, newToday, now),
 	}
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
