@@ -59,16 +59,18 @@ type JobRow struct {
 	RequestedCurrency                          string
 	Tech, Experience, Domain                   rating.Part
 	EnglishC1                                  bool
+	Hidden                                     bool // hidden by the user; Status is kept
 	Notes                                      []string
 	SkipReasons                                []rating.SkipReason
 	Sources                                    []SourceLink // ordered by seen_at
 }
 
-// ListFilter selects jobs; zero values mean "no constraint".
+// ListFilter selects jobs; zero values mean "no constraint", except that
+// hidden jobs are listed only when Statuses holds StatusHidden.
 type ListFilter struct {
 	Query, Company       string
 	PostedFrom, PostedTo time.Time
-	Statuses             []string
+	Statuses             []string // stored statuses and/or StatusHidden
 	ShowSkipped          bool
 }
 
@@ -187,7 +189,8 @@ func (s *Store) MarkApplied(ctx context.Context, id int64, amount float64, curre
 const jobColumns = `id, title, company, location, url, description, posted_at, first_seen_at,
 	salary_min, salary_max, salary_currency, salary_period, salary_text, state, status, free_text, attempts,
 	requested_amount, requested_currency, tech_score, tech_reason, exp_score, exp_reason,
-	domain_score, domain_reason, english_c1, notes, skip_reasons`
+	domain_score, domain_reason, english_c1, notes, skip_reasons,
+	EXISTS(SELECT 1 FROM hidden_jobs h WHERE h.job_id=jobs.id)`
 
 type rowScanner interface{ Scan(dest ...any) error }
 
@@ -195,19 +198,19 @@ func scanJob(r rowScanner) (JobRow, error) {
 	var j JobRow
 	var posted sql.NullInt64
 	var seen int64
-	var free, c1 int
+	var free, c1, hidden int
 	var notes, skips string
 	err := r.Scan(&j.ID, &j.Title, &j.Company, &j.Location, &j.URL, &j.Description, &posted, &seen,
 		&j.Salary.Min, &j.Salary.Max, &j.Salary.Currency, &j.Salary.Period, &j.Salary.Text,
 		&j.State, &j.Status, &free, &j.Attempts, &j.RequestedAmount, &j.RequestedCurrency,
 		&j.Tech.Score, &j.Tech.Reason, &j.Experience.Score, &j.Experience.Reason,
-		&j.Domain.Score, &j.Domain.Reason, &c1, &notes, &skips)
+		&j.Domain.Score, &j.Domain.Reason, &c1, &notes, &skips, &hidden)
 	if err != nil {
 		return j, err
 	}
 	j.PostedAt, j.PostedKnown = timeFromNull(posted), posted.Valid
 	j.FirstSeenAt = time.Unix(seen, 0).UTC()
-	j.FreeText, j.EnglishC1 = free != 0, c1 != 0
+	j.FreeText, j.EnglishC1, j.Hidden = free != 0, c1 != 0, hidden != 0
 	if err := decodeJSON(notes, &j.Notes); err != nil {
 		return j, fmt.Errorf("notes of job %d: %w", j.ID, err)
 	}
@@ -271,12 +274,9 @@ func (f ListFilter) where(onlyState string) (string, []any) {
 		conds = append(conds, "COALESCE(posted_at, first_seen_at)<=?")
 		args = append(args, f.PostedTo.Unix())
 	}
-	if len(f.Statuses) > 0 {
-		conds = append(conds, "status IN ("+strings.TrimSuffix(strings.Repeat("?,", len(f.Statuses)), ",")+")")
-		for _, st := range f.Statuses {
-			args = append(args, st)
-		}
-	}
+	cond, statusArgs := statusCond(f.Statuses)
+	conds = append(conds, cond)
+	args = append(args, statusArgs...)
 	return strings.Join(conds, " AND "), args
 }
 

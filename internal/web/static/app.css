@@ -36,6 +36,9 @@ a { color:var(--accent); text-decoration:none; }
 .jp-chip { display:inline-block; border-radius:10px; padding:.05rem .45rem; font-size:.72rem; margin-right:.25rem; background:var(--bg-tertiary); }
 .jp-chip.warn { background:rgba(255,159,10,.18); color:#b86e00; }
 .jp-skipped td { color:var(--text-tertiary); }
+.jp-hidden td:not(.actions) { opacity:.6; }
+.hide-form { display:inline; }
+.jp-table td.actions { white-space:nowrap; }
 .applied-form { display:inline-flex; gap:.25rem; margin-top:.25rem; }
 .applied-form[hidden], .jp-detail[hidden] { display:none; }
 .applied-form .amount { width:7rem; } .applied-form .currency { width:3.5rem; }

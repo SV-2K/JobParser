@@ -27,7 +27,7 @@ type query struct {
 	Sort, Dir            string // a sortColumns key; "asc" or "desc"
 }
 
-var validStatuses = []string{store.StatusNew, store.StatusViewed, store.StatusApplied}
+var validStatuses = []string{store.StatusNew, store.StatusViewed, store.StatusApplied, store.StatusHidden}
 
 func parseQuery(r *http.Request) query {
 	v := r.URL.Query()
@@ -109,6 +109,7 @@ type rowView struct {
 	Notes       []string
 	SkipReasons []string
 	Skipped     bool
+	Hidden      bool
 	Unrated     string
 
 	salary job.Salary // sort keys
@@ -127,7 +128,7 @@ func buildRow(j store.JobRow, cfg *config.Config, now time.Time) rowView {
 	rv := rowView{
 		ID: j.ID, Title: j.Title, Company: j.Company, Location: j.Location,
 		Salary: j.Salary.Display(), IsNew: j.Status == store.StatusNew,
-		Applied: j.Status == store.StatusApplied, Skipped: j.State == store.StateSkipped,
+		Applied: j.Status == store.StatusApplied, Skipped: j.State == store.StateSkipped, Hidden: j.Hidden,
 		salary: j.Salary, status: j.Status,
 	}
 	rv.StatusLabel = strings.ToUpper(j.Status[:1]) + j.Status[1:]

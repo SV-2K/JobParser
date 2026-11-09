@@ -26,7 +26,7 @@ var templateFS embed.FS
 //go:embed static
 var staticFS embed.FS
 
-// Server renders the job table and handles the Open and Applied actions.
+// Server renders the job table and handles the Open, Applied, Hide and Unhide actions.
 type Server struct {
 	st   *store.Store
 	cfg  *config.Config
@@ -49,6 +49,8 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /{$}", s.handleList)
 	mux.HandleFunc("GET /jobs/{id}/open", s.handleOpen)
 	mux.HandleFunc("POST /jobs/{id}/applied", s.handleApplied)
+	mux.HandleFunc("POST /jobs/{id}/hide", func(w http.ResponseWriter, r *http.Request) { s.setHidden(w, r, true) })
+	mux.HandleFunc("POST /jobs/{id}/unhide", func(w http.ResponseWriter, r *http.Request) { s.setHidden(w, r, false) })
 	sub, err := fs.Sub(staticFS, "static")
 	if err != nil {
 		panic(err)
@@ -153,9 +155,18 @@ func (s *Server) handleOpen(w http.ResponseWriter, r *http.Request) {
 	http.Redirect(w, r, target, http.StatusFound)
 }
 
-func (s *Server) handleApplied(w http.ResponseWriter, r *http.Request) {
+// refuseCrossSite answers 403 and returns true when the browser marks the
+// request as sent from another site.
+func refuseCrossSite(w http.ResponseWriter, r *http.Request) bool {
 	if site := r.Header.Get("Sec-Fetch-Site"); site != "" && site != "same-origin" {
 		http.Error(w, "cross-site request refused", http.StatusForbidden)
+		return true
+	}
+	return false
+}
+
+func (s *Server) handleApplied(w http.ResponseWriter, r *http.Request) {
+	if refuseCrossSite(w, r) {
 		return
 	}
 	id, err := strconv.ParseInt(r.PathValue("id"), 10, 64)
@@ -187,6 +198,32 @@ func (s *Server) handleApplied(w http.ResponseWriter, r *http.Request) {
 	}
 	if err := s.st.MarkApplied(r.Context(), id, amount, currency); err != nil {
 		s.fail(w, "mark applied", err)
+		return
+	}
+	http.Redirect(w, r, sameOriginPath(r.Referer(), r.Host), http.StatusSeeOther)
+}
+
+// setHidden hides or unhides a job, then returns to the page the button was on.
+func (s *Server) setHidden(w http.ResponseWriter, r *http.Request, hide bool) {
+	if refuseCrossSite(w, r) {
+		return
+	}
+	id, err := strconv.ParseInt(r.PathValue("id"), 10, 64)
+	if err != nil {
+		http.NotFound(w, r)
+		return
+	}
+	if hide {
+		err = s.st.Hide(r.Context(), id, s.now())
+	} else {
+		err = s.st.Unhide(r.Context(), id)
+	}
+	if errors.Is(err, sql.ErrNoRows) {
+		http.NotFound(w, r)
+		return
+	}
+	if err != nil {
+		s.fail(w, "hide or unhide", err)
 		return
 	}
 	http.Redirect(w, r, sameOriginPath(r.Referer(), r.Host), http.StatusSeeOther)
