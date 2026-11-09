@@ -124,7 +124,7 @@ func Default() Config {
 	boards := map[string]Board{}
 	for _, name := range []string{
 		"remoteok", "remotive", "jobicy", "himalayas", "workingnomads",
-		"arbeitnow", "landingjobs", "nofluffjobs", "hackernews", "themuse",
+		"arbeitnow", "landingjobs", "nofluffjobs", "hackernews", "themuse", "golangprojects",
 	} {
 		boards[name] = Board{Enabled: true, Interval: time.Hour}
 	}
@@ -180,7 +180,6 @@ func Default() Config {
 			RSS: []Feed{
 				feed("weworkremotely", "https://weworkremotely.com/categories/remote-back-end-programming-jobs.rss", "company: title"),
 				feed("jobspresso", "https://jobspresso.co/feed/?post_type=job_listing", "free_text"),
-				feed("golangprojects", "https://www.golangprojects.com/rss.xml", "free_text"),
 			},
 			ATS: ats,
 		},
@@ -282,6 +281,11 @@ func (c *Config) validate() error {
 	}
 	if err := c.HTTP.validateNetworkWait(); err != nil {
 		return err
+	}
+	for _, f := range c.Sources.RSS {
+		if _, ok := c.Sources.Boards[f.Name]; ok {
+			return fmt.Errorf("sources.rss: %q is a board; remove it from sources.rss and configure it under sources.boards", f.Name)
+		}
 	}
 	if b, ok := c.Sources.Boards["remotive"]; ok && b.Interval < minRemotiveInterval {
 		return fmt.Errorf("sources.boards.remotive.interval must be at least %s (remotive rate limit)", minRemotiveInterval)

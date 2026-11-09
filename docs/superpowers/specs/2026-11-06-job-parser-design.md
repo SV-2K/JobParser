@@ -81,7 +81,7 @@ rating weights) must live in config, not code.
 | No Fluff Jobs | `GET https://nofluffjobs.com/api/posting` | Poland. Always states a salary. The unfiltered response was **135 MB**, so a filtered query is needed. |
 | ~~DOU~~ | ~~RSS `https://jobs.dou.ua/vacancies/feeds/?category=Golang`~~ | **Removed 2026-11-08:** the user does not apply to jobs in Ukraine. `filter.exclude_locations` now hides Ukraine-based jobs from every board. |
 | ~~Djinni~~ | ~~RSS `https://djinni.co/jobs/rss/?primary_keyword=Golang`~~ | **Removed 2026-11-08** for the same reason. |
-| Golangprojects | RSS `https://www.golangprojects.com/rss.xml` | Go-only board. |
+| Golangprojects | RSS `https://www.golangprojects.com/rss.xml`, plus each new job page | Go-only board. The feed has only a teaser and "Remote", so new jobs that pass the filters get their page read for the full description and location. |
 | Hacker News "Who is hiring?" | `GET https://hn.algolia.com/api/v1/search_by_date?tags=story,author_whoishiring` to find the monthly thread, then its comments | Each top-level comment is one job, written as free text. |
 | The Muse | `GET https://www.themuse.com/api/public/jobs` | Mostly US. **Disabled by default.** |
 
