@@ -156,8 +156,8 @@ func TestLoadMergesPartialSourceEntries(t *testing.T) {
 	if mine == nil || mine.Interval != 3*time.Hour {
 		t.Errorf("mine = %+v", mine)
 	}
-	if len(cfg.Sources.RSS) != 4 {
-		t.Errorf("rss len = %d, want 4", len(cfg.Sources.RSS))
+	if len(cfg.Sources.RSS) != 3 {
+		t.Errorf("rss len = %d, want 3", len(cfg.Sources.RSS))
 	}
 	w := cfg.Sources.ATS["workday"]
 	if w.SearchText != "rust" || !w.Enabled || w.Interval != time.Hour {
@@ -181,6 +181,8 @@ func TestLoadRejects(t *testing.T) {
 		{"empty probe host", "http: {probe_hosts: [\"\"]}", "probe_hosts"},
 		{"probe host with port", "http: {probe_hosts: [\"remoteok.com:443\"]}", "probe_hosts"},
 		{"network_wait too long", "http: {network_wait: 1h}", "network_wait"},
+		{"name both board and feed", "sources: {rss: [{name: golangprojects, url: \"https://www.golangprojects.com/rss.xml\", enabled: true}]}",
+			`"golangprojects" is a board`},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
@@ -211,5 +213,18 @@ func TestLoadSecrets(t *testing.T) {
 func TestExampleConfigLoads(t *testing.T) {
 	if _, err := Load("../../config/config.example.yaml"); err != nil {
 		t.Fatal(err)
+	}
+}
+
+// golangprojects reads its job pages, so it is a board, not a plain feed.
+func TestDefaultGolangProjectsIsABoard(t *testing.T) {
+	d := Default()
+	if b, ok := d.Sources.Boards["golangprojects"]; !ok || !b.Enabled || b.Interval != time.Hour {
+		t.Errorf("golangprojects board = %+v, %v", b, ok)
+	}
+	for _, f := range d.Sources.RSS {
+		if f.Name == "golangprojects" {
+			t.Errorf("golangprojects is still a default feed")
+		}
 	}
 }

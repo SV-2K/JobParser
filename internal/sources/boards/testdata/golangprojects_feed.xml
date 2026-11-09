@@ -1,0 +1,28 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+<channel>
+  <title>Golangprojects.com</title>
+  <link>https://www.golangprojects.com</link>
+  <description>#golang #jobs only.</description>
+  <item>
+<guid>https://www.golangprojects.com/golang-go-job-gkg-Remote-Golang-Kubernetes-Engineer-Arango-remotework.html</guid>
+<title>Golang/Kubernetes Engineer @ Arango</title>
+    <link>https://www.golangprojects.com/golang-go-job-gkg-Remote-Golang-Kubernetes-Engineer-Arango-remotework.html</link>
+    <description>Remote - Arango delivers a unified, natively multimodel contextual data platform.
+
+The Arango Contextual Data Platform connects...</description>
+</item>
+  <item>
+<guid>https://www.golangprojects.com/golang-go-job-gkb-Data-Platform-Engineer-Copenhagen-Lunar.html</guid>
+<title>Data Platform Engineer @ Lunar</title>
+    <link>https://www.golangprojects.com/golang-go-job-gkb-Data-Platform-Engineer-Copenhagen-Lunar.html</link>
+    <description>Copenhagen, Denmark - Banking hasn&#039;t changed much in decades.</description>
+</item>
+  <item>
+<guid>https://www.golangprojects.com/golang-go-job-zzz-Go-wizard.html</guid>
+<title>Go wizard wanted</title>
+    <link>https://www.golangprojects.com/golang-go-job-zzz-Go-wizard.html</link>
+    <description>We build things - fast.</description>
+</item>
+</channel>
+</rss>
