@@ -138,7 +138,7 @@ func TestBuildBoardsHonorsEnabled(t *testing.T) {
 	b := cfg.Sources.Boards["themuse"]
 	b.Enabled = false
 	cfg.Sources.Boards["themuse"] = b
-	got, err := buildBoards(&cfg, newClient(&cfg))
+	got, err := buildBoards(&cfg, config.Secrets{}, newClient(&cfg))
 	if err != nil {
 		t.Fatal(err)
 	}

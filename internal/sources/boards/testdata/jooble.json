@@ -1,0 +1,29 @@
+{
+ "totalCount": 2,
+ "jobs": [
+  {
+   "title": " Senior Golang Developer ",
+   "location": "Remote",
+   "snippet": "&nbsp;...<b>Golang </b>backend services &amp; APIs...&nbsp;",
+   "salary": "$50 - $120 per hour",
+   "source": "x.com",
+   "type": "",
+   "link": "https://jooble.org/jdp/5657009019300370646",
+   "company": "Brightcart",
+   "updated": "2026-11-13T04:58:54.7172050+00:00",
+   "id": 5657009019300370646
+  },
+  {
+   "title": "Go Engineer",
+   "location": "Berlin",
+   "snippet": "Build Go",
+   "salary": "",
+   "source": "y.com",
+   "type": "",
+   "link": "https://jooble.org/jdp/42",
+   "company": "Dune",
+   "updated": "2026-11-11T00:00:00.0000000",
+   "id": 42
+  }
+ ]
+}

@@ -1,7 +1,7 @@
 # Pending job sources
 
 Sources that need something from you before an adapter can be built.
-Last checked: 2026-11-06.
+Last checked: 2026-11-15.
 
 ## 1. Greenhouse cross-company search (needs your login)
 
@@ -33,15 +33,24 @@ needs a list of companies to watch.
 
 ## 2. Sources that need a free API key
 
-Sign up, then put the keys in the tool's local secrets file (never commit them).
+Keys go in `config/secrets.yaml` (gitignored, never commit it).
 
-| Source | Sign up | What you get | Notes |
-|---|---|---|---|
-| Adzuna | https://developer.adzuna.com/ | `app_id` + `app_key` | Covers many European countries (DE, NL, FR, PL, UK, ...). |
-| Findwork.dev | https://findwork.dev/developers/ | API token | Developer-only jobs. Needs an account login first. |
-| Jooble | https://jooble.org/api/about | API key (request form) | The page blocks scripts. Open it in a browser. |
-| Reed | https://www.reed.co.uk/developers/jobseeker | API key | UK only. |
-| SerpAPI (Google Jobs) | https://serpapi.com/google-jobs-api | API key | Small free monthly quota. Includes LinkedIn and Indeed postings indirectly. Probably too few calls for hourly runs. |
+Connected (2026-11-15):
 
-Check each provider's free-tier limits when you sign up. The scan schedule
-for each source should stay within them.
+- **Jooble** (`jooble_api_key`): board `jooble`, every 6h, up to 3 pages of
+  100. The key's limit isn't published and the API doesn't report it.
+- **SerpAPI / Google Jobs** (`serpapi_api_key`): board `serpapi`, every 8h
+  (the minimum the config allows), two searches a run. The free plan is 250
+  searches a month, so that uses about 180.
+
+Still pending:
+
+| Source | Sign up | What you get | Free limit | Notes |
+|---|---|---|---|---|
+| Findwork.dev | https://findwork.dev/developers/ | API token (`findwork_token`) | Not published; third-party sites say ~500/month; 10 requests/minute | Developer-only jobs. The token pasted on 2026-11-15 was the Jooble key, and Findwork rejected it. |
+
+Rejected: **Adzuna**. The free tier is 25 API calls in total, then paid
+(confirmed 2026-11-15).
+
+Rejected: **Reed**. Mostly UK jobs, and about 90% require office or hybrid
+work.

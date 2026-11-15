@@ -4,6 +4,7 @@ package cli
 
 import (
 	"cmp"
+	"errors"
 	"maps"
 	"os"
 	"slices"
@@ -31,7 +32,7 @@ func TestLiveSources(t *testing.T) {
 		t.Fatal(err)
 	}
 	client := newClient(cfg)
-	boardList, err := buildBoards(cfg, client)
+	boardList, err := buildBoards(cfg, config.Secrets{}, client)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -49,6 +50,9 @@ func TestLiveSources(t *testing.T) {
 					t.Skip("in LIVE_SKIP")
 				}
 				ps, err := b.Source.Fetch(t.Context(), time.Time{})
+				if errors.Is(err, sources.ErrNoAPIKey) {
+					t.Skip("needs an API key; this test never reads the secrets file")
+				}
 				if err != nil {
 					t.Fatalf("Fetch: %v", err)
 				}

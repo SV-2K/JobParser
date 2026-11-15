@@ -87,10 +87,12 @@ type Sources struct {
 }
 
 // Board configures a job-board adapter. An empty URL means the adapter default.
+// APIKey comes from the secrets file, never from the config file.
 type Board struct {
 	Enabled  bool          `yaml:"enabled"`
 	Interval time.Duration `yaml:"interval"`
 	URL      string        `yaml:"url"`
+	APIKey   string        `yaml:"-"`
 }
 
 // Feed configures an RSS source. TitleFormat is "company: title", "free_text" or "".
@@ -119,6 +121,11 @@ type Discovery struct {
 // minRemotiveInterval is Remotive's documented rate limit.
 const minRemotiveInterval = 6 * time.Hour
 
+// minSerpAPIInterval keeps the serpapi board within SerpApi's free plan of
+// 250 searches a month: two searches a run (one per query), three runs a day,
+// is 180.
+const minSerpAPIInterval = 8 * time.Hour
+
 // Default returns the built-in configuration.
 func Default() Config {
 	boards := map[string]Board{}
@@ -131,6 +138,8 @@ func Default() Config {
 	boards["remotive"] = Board{Enabled: true, Interval: 6 * time.Hour}
 	boards["hackernews"] = Board{Enabled: true, Interval: 6 * time.Hour}
 	boards["themuse"] = Board{Enabled: false, Interval: 6 * time.Hour}
+	boards["jooble"] = Board{Enabled: true, Interval: 6 * time.Hour}
+	boards["serpapi"] = Board{Enabled: true, Interval: minSerpAPIInterval}
 
 	feed := func(name, url, format string) Feed {
 		return Feed{Name: name, URL: url, Enabled: true, Interval: time.Hour, TitleFormat: format}
@@ -289,6 +298,9 @@ func (c *Config) validate() error {
 	}
 	if b, ok := c.Sources.Boards["remotive"]; ok && b.Interval < minRemotiveInterval {
 		return fmt.Errorf("sources.boards.remotive.interval must be at least %s (remotive rate limit)", minRemotiveInterval)
+	}
+	if b, ok := c.Sources.Boards["serpapi"]; ok && b.Enabled && b.Interval < minSerpAPIInterval {
+		return fmt.Errorf("sources.boards.serpapi.interval must be at least %s (SerpApi free plan: 250 searches a month)", minSerpAPIInterval)
 	}
 	return nil
 }
