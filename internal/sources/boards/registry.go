@@ -23,6 +23,8 @@ var registry = map[string]constructor{
 	"landingjobs":    newLandingJobs,
 	"themuse":        newTheMuse,
 	"golangprojects": newGolangProjects,
+	"jooble":         newJooble,
+	"serpapi":        newSerpAPI,
 }
 
 // New builds the board adapter registered under name.

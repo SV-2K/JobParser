@@ -41,13 +41,15 @@ func newClient(cfg *config.Config) *sources.Client {
 	return sources.NewClient(cfg.HTTP.UserAgent, cfg.HTTP.Timeout, int64(cfg.HTTP.MaxBodyMB)<<20, nil)
 }
 
-// buildBoards builds the enabled job boards and RSS feeds.
-func buildBoards(cfg *config.Config, c *sources.Client) ([]scan.Board, error) {
+// buildBoards builds the enabled job boards and RSS feeds. A board's API key,
+// if it needs one, comes from sec.
+func buildBoards(cfg *config.Config, sec config.Secrets, c *sources.Client) ([]scan.Board, error) {
 	var out []scan.Board
 	for name, conf := range cfg.Sources.Boards {
 		if !conf.Enabled {
 			continue
 		}
+		conf.APIKey = sec.BoardKey(name)
 		src, err := boards.New(name, c, conf)
 		if err != nil {
 			return nil, fmt.Errorf("board %s: %w", name, err)
@@ -82,7 +84,7 @@ func buildATS(cfg *config.Config, c *sources.Client) (map[string]scan.ATS, error
 // buildDeps assembles everything one scan needs.
 func buildDeps(cfg *config.Config, sec config.Secrets, st *store.Store, profile string) (scan.Deps, error) {
 	client := newClient(cfg)
-	bs, err := buildBoards(cfg, client)
+	bs, err := buildBoards(cfg, sec, client)
 	if err != nil {
 		return scan.Deps{}, err
 	}

@@ -1,0 +1,48 @@
+{
+ "search_metadata": {
+  "status": "Success"
+ },
+ "jobs_results": [
+  {
+   "title": "Golang Developer",
+   "company_name": "Magicforce",
+   "location": "Anywhere",
+   "via": "Dice",
+   "description": "Build Go services",
+   "job_id": "eyJqb2JfdGl0bGUiOiAidCIsICJodGlkb2NpZCI6ICJEc0llcD09IiwgImZjIjogInZhcmllcyJ9",
+   "share_link": "https://www.google.com/search?ibp=htl;jobs&htidocid=DsIep",
+   "source_link": "https://www.dice.com/job-detail/1",
+   "detected_extensions": {
+    "posted_at": "5 days ago",
+    "work_from_home": true,
+    "salary": "100K–200K a year"
+   },
+   "apply_options": [
+    {
+     "title": "Dice",
+     "link": "https://www.dice.com/job-detail/1?utm_source=google"
+    }
+   ]
+  },
+  {
+   "title": "Go Engineer",
+   "company_name": "Cobalt",
+   "location": "Belgrade, Serbia",
+   "description": "Ship Go",
+   "job_id": "not-base64!",
+   "share_link": "https://www.google.com/search?htidocid=zz",
+   "detected_extensions": {
+    "work_from_home": true
+   },
+   "apply_options": [
+    {
+     "title": "Cobalt",
+     "link": "https://cobalt.example/jobs/7"
+    }
+   ]
+  }
+ ],
+ "serpapi_pagination": {
+  "next_page_token": "TOKEN2"
+ }
+}

@@ -3,7 +3,7 @@
 # against this file's directory, so the tool works under launchd (cwd "/").
 
 data_dir: ../data               # default: data (relative to this file)
-secrets_file: secrets.yaml      # claude_oauth_token / anthropic_api_key
+secrets_file: secrets.yaml      # claude_oauth_token, anthropic_api_key, jooble_api_key, serpapi_api_key
 
 person:
   home_country: Germany
@@ -72,6 +72,8 @@ sources:
     hackernews:    {enabled: true,  interval: 6h}
     themuse:       {enabled: false, interval: 6h}
     golangprojects: {enabled: true, interval: 1h}  # reads each new job page for the full text
+    jooble:        {enabled: true,  interval: 6h}   # needs jooble_api_key in the secrets file
+    serpapi:       {enabled: true,  interval: 8h}   # Google Jobs; needs serpapi_api_key; minimum 8h (free plan: 250 searches/month)
   rss:                          # matched by name; a new name is appended
     - {name: weworkremotely, url: "https://weworkremotely.com/categories/remote-back-end-programming-jobs.rss", enabled: true, interval: 1h, title_format: "company: title"}
     - {name: jobspresso,     url: "https://jobspresso.co/feed/?post_type=job_listing", enabled: true, interval: 1h, title_format: free_text}

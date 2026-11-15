@@ -175,6 +175,7 @@ func TestLoadRejects(t *testing.T) {
 		{"negative max_per_run", "rating: {max_per_run: -1}", "max_per_run"},
 		{"negative max_per_day", "rating: {max_per_day: -1}", "max_per_day"},
 		{"remotive too fast", "sources: {boards: {remotive: {interval: 1h}}}", "remotive"},
+		{"serpapi too fast", "sources: {boards: {serpapi: {interval: 6h}}}", "serpapi"},
 		{"negative network_wait", "http: {network_wait: -1s}", "network_wait"},
 		{"wait without probe hosts", "http: {probe_hosts: []}", "probe_hosts"},
 		{"probe host with scheme", "http: {probe_hosts: [\"https://remoteok.com\"]}", "probe_hosts"},
@@ -203,10 +204,28 @@ func TestLoadSecrets(t *testing.T) {
 		t.Fatalf("missing: %+v, %v", s, err)
 	}
 	p := filepath.Join(dir, "secrets.yaml")
-	writeFile(t, p, "claude_oauth_token: tok\n")
+	writeFile(t, p, "claude_oauth_token: tok\njooble_api_key: jk\nserpapi_api_key: sk\n")
 	s, err = LoadSecrets(p)
 	if err != nil || s.ClaudeOAuthToken != "tok" {
 		t.Fatalf("got %+v, %v", s, err)
+	}
+	for board, want := range map[string]string{"jooble": "jk", "serpapi": "sk", "remoteok": ""} {
+		if got := s.BoardKey(board); got != want {
+			t.Errorf("BoardKey(%q) = %q, want %q", board, got, want)
+		}
+	}
+}
+
+// A board's API key is read from the secrets file only.
+func TestBoardAPIKeyNotFromConfig(t *testing.T) {
+	p := filepath.Join(t.TempDir(), "config.yaml")
+	writeFile(t, p, "sources: {boards: {jooble: {api_key: leaked}}}")
+	cfg, err := Load(p)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if k := cfg.Sources.Boards["jooble"].APIKey; k != "" {
+		t.Errorf("APIKey = %q from config.yaml", k)
 	}
 }
 

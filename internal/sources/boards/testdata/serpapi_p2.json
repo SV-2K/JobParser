@@ -1,0 +1,19 @@
+{
+ "jobs_results": [
+  {
+   "title": "SRE",
+   "company_name": "Ember",
+   "location": "Remote, EU",
+   "description": "Keep it up",
+   "job_id": "eyJqb2JfdGl0bGUiOiAidCIsICJodGlkb2NpZCI6ICJROT09IiwgImZjIjogInZhcmllcyJ9",
+   "share_link": "https://www.google.com/search?htidocid=Q9",
+   "detected_extensions": {
+    "posted_at": "30+ days ago",
+    "work_from_home": true
+   }
+  }
+ ],
+ "serpapi_pagination": {
+  "next_page_token": "TOKEN3"
+ }
+}
