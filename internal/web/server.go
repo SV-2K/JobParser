@@ -174,29 +174,7 @@ func (s *Server) handleApplied(w http.ResponseWriter, r *http.Request) {
 		http.NotFound(w, r)
 		return
 	}
-	if err := r.ParseForm(); err != nil {
-		http.Error(w, "bad form", http.StatusBadRequest)
-		return
-	}
-	var amount float64
-	if raw := strings.NewReplacer(",", "", " ", "").Replace(r.PostForm.Get("amount")); raw != "" {
-		amount, err = strconv.ParseFloat(raw, 64)
-		if err != nil || amount < 0 || amount > 1e9 {
-			http.Error(w, "invalid amount", http.StatusBadRequest)
-			return
-		}
-	}
-	currency := ""
-	if amount > 0 {
-		currency = strings.ToUpper(strings.TrimSpace(r.PostForm.Get("currency")))
-		if currency == "" {
-			currency = "EUR"
-		}
-		if len(currency) > 8 {
-			currency = currency[:8]
-		}
-	}
-	if err := s.st.MarkApplied(r.Context(), id, amount, currency); err != nil {
+	if err := s.st.MarkApplied(r.Context(), id); err != nil {
 		s.fail(w, "mark applied", err)
 		return
 	}

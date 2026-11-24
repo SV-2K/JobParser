@@ -44,16 +44,11 @@
     <td>{{.Salary}}</td>
     <td>{{if .PostedGuess}}<em>{{.Posted}}</em>{{else}}{{.Posted}}{{end}}</td>
     <td>{{range $i, $s := .Sources}}{{if $i}}, {{end}}<a href="{{$s.URL}}" target="_blank" rel="noopener noreferrer">{{$s.Name}}</a>{{end}}</td>
-    <td>{{.StatusLabel}}{{if .Asked}}<br><small>{{.Asked}}</small>{{end}}{{if .Hidden}}<br><small>Hidden</small>{{end}}</td>
+    <td>{{.StatusLabel}}{{if .Hidden}}<br><small>Hidden</small>{{end}}</td>
     <td class="actions">
       <a class="jp-btn primary js-open" href="/jobs/{{.ID}}/open" target="_blank" rel="noopener">Open ↗</a>
       {{if .Applied}}<span class="jp-btn done">Applied ✓</span>
-      {{else}}<button type="button" class="jp-btn js-applied">Applied</button>
-      <form class="applied-form" method="post" action="/jobs/{{.ID}}/applied" hidden>
-        <input type="text" name="amount" inputmode="decimal" placeholder="Asked amount" class="amount">
-        <input type="text" name="currency" value="EUR" class="currency" maxlength="8">
-        <button type="submit" class="jp-btn primary">Save</button>
-      </form>{{end}}
+      {{else}}<form class="hide-form" method="post" action="/jobs/{{.ID}}/applied"><button type="submit" class="jp-btn">Applied</button></form>{{end}}
       {{if .Hidden}}<form class="hide-form" method="post" action="/jobs/{{.ID}}/unhide"><button type="submit" class="jp-btn">Unhide</button></form>
       {{else}}<form class="hide-form" method="post" action="/jobs/{{.ID}}/hide"><button type="submit" class="jp-btn">Hide</button></form>{{end}}
     </td>

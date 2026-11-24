@@ -89,7 +89,7 @@ func TestDefaultHidesApplied(t *testing.T) {
 	if _, err := e.st.MarkViewed(context.Background(), b); err != nil {
 		t.Fatal(err)
 	}
-	if err := e.st.MarkApplied(context.Background(), c, 0, ""); err != nil {
+	if err := e.st.MarkApplied(context.Background(), c); err != nil {
 		t.Fatal(err)
 	}
 	body := e.get("/")
@@ -186,24 +186,24 @@ func (e *env) postApplied(id string, form url.Values, hdr map[string]string) *ht
 	return resp
 }
 
-func TestAppliedWithSalary(t *testing.T) {
+func TestApplied(t *testing.T) {
 	e := newEnv(t)
-	e.add("With Amount")
-	e.add("No Amount")
-	resp := e.postApplied("1", url.Values{"amount": {"6000"}, "currency": {"EUR"}}, map[string]string{"Referer": e.srv.URL + "/?q=x"})
+	e.add("First Job")
+	e.add("Second Job")
+	resp := e.postApplied("1", url.Values{}, map[string]string{"Referer": e.srv.URL + "/?q=x"})
 	if resp.StatusCode != 303 || resp.Header.Get("Location") != "/?q=x" {
 		t.Fatalf("status=%d location=%q", resp.StatusCode, resp.Header.Get("Location"))
 	}
-	resp = e.postApplied("2", url.Values{"amount": {""}, "currency": {"EUR"}}, map[string]string{"Referer": "https://evil.example/x"})
+	resp = e.postApplied("2", url.Values{}, map[string]string{"Referer": "https://evil.example/x"})
 	if resp.StatusCode != 303 || resp.Header.Get("Location") != "/" {
 		t.Fatalf("status=%d location=%q", resp.StatusCode, resp.Header.Get("Location"))
 	}
 	body := e.get("/?status=applied")
-	if !strings.Contains(body, "Asked: 6,000 EUR") {
-		t.Errorf("Asked text missing")
+	if !strings.Contains(body, "First Job") || !strings.Contains(body, "Second Job") {
+		t.Errorf("applied rows missing")
 	}
-	if !strings.Contains(body, "No Amount") || strings.Count(body, "Asked:") != 1 {
-		t.Errorf("empty-amount row should apply without Asked")
+	if strings.Contains(body, "Asked") || strings.Contains(body, `name="amount"`) {
+		t.Errorf("asked-salary UI should be gone")
 	}
 }
 

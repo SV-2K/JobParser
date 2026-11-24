@@ -53,7 +53,7 @@ func TestIngestKnownKeepsStatus(t *testing.T) {
 	if out != Inserted {
 		t.Fatalf("outcome = %v", out)
 	}
-	if err := s.MarkApplied(ctx, id, 6000, "EUR"); err != nil {
+	if err := s.MarkApplied(ctx, id); err != nil {
 		t.Fatal(err)
 	}
 	id2, out := mustIngest(t, s, p("remoteok", "1", "Go Dev", "Acme", "Remote"), true, t0.Add(time.Hour))
@@ -65,7 +65,7 @@ func TestIngestKnownKeepsStatus(t *testing.T) {
 		t.Fatalf("Known = %v, %v", known, err)
 	}
 	rows := list(t, s, ListFilter{Statuses: []string{StatusApplied}})
-	if len(rows) != 1 || rows[0].Status != StatusApplied || rows[0].RequestedAmount != 6000 || rows[0].RequestedCurrency != "EUR" {
+	if len(rows) != 1 || rows[0].Status != StatusApplied {
 		t.Fatalf("rows = %+v", rows)
 	}
 }
@@ -99,7 +99,7 @@ func TestIngestRepostAfterWindow(t *testing.T) {
 	s := newStore(t)
 	ctx := context.Background()
 	id, _ := mustIngest(t, s, p("remoteok", "1", "Go Dev", "Acme", "Remote"), true, t0)
-	if err := s.MarkApplied(ctx, id, 0, ""); err != nil {
+	if err := s.MarkApplied(ctx, id); err != nil {
 		t.Fatal(err)
 	}
 	id2, out := mustIngest(t, s, p("remoteok", "2", "Go Dev", "Acme", "Remote"), true, t0.Add(31*24*time.Hour))
@@ -141,7 +141,7 @@ func TestMarkViewedOnlyFromNew(t *testing.T) {
 	if err != nil || url != "https://remoteok/1" {
 		t.Fatalf("url=%q err=%v", url, err)
 	}
-	if err := s.MarkApplied(ctx, b, 0, ""); err != nil {
+	if err := s.MarkApplied(ctx, b); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := s.MarkViewed(ctx, b); err != nil {

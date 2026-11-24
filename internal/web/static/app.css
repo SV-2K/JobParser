@@ -40,9 +40,7 @@ a { color:var(--accent); text-decoration:none; }
 .jp-hidden td:not(.actions) { opacity:.6; }
 .hide-form { display:inline; }
 .jp-table td.actions { white-space:nowrap; }
-.applied-form { display:inline-flex; gap:.25rem; margin-top:.25rem; }
-.applied-form[hidden], .jp-detail[hidden] { display:none; }
-.applied-form .amount { width:7rem; } .applied-form .currency { width:3.5rem; }
+.jp-detail[hidden] { display:none; }
 .empty { text-align:center; color:var(--text-secondary); padding:1.5rem; }
 .jp-foot { margin-top:.6rem; font-size:.75rem; color:var(--text-secondary); display:flex; justify-content:space-between; flex-wrap:wrap; gap:.5rem; }
 .jp-foot .bad { color:var(--error); }

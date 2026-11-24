@@ -55,8 +55,6 @@ type JobRow struct {
 	State, Status                              string
 	FreeText                                   bool
 	Attempts                                   int
-	RequestedAmount                            float64
-	RequestedCurrency                          string
 	Tech, Experience, Domain                   rating.Part
 	EnglishC1                                  bool
 	Hidden                                     bool // hidden by the user; Status is kept
@@ -171,11 +169,9 @@ func (s *Store) MarkViewed(ctx context.Context, id int64) (string, error) {
 	return url, nil
 }
 
-// MarkApplied sets a job to applied with the requested salary (amount 0 = not given).
-func (s *Store) MarkApplied(ctx context.Context, id int64, amount float64, currency string) error {
-	res, err := s.db.ExecContext(ctx,
-		`UPDATE jobs SET status=?, requested_amount=?, requested_currency=? WHERE id=?`,
-		StatusApplied, amount, currency, id)
+// MarkApplied sets a job to applied.
+func (s *Store) MarkApplied(ctx context.Context, id int64) error {
+	res, err := s.db.ExecContext(ctx, `UPDATE jobs SET status=? WHERE id=?`, StatusApplied, id)
 	if err != nil {
 		return fmt.Errorf("store: mark applied: %w", err)
 	}
@@ -188,7 +184,7 @@ func (s *Store) MarkApplied(ctx context.Context, id int64, amount float64, curre
 // jobColumns lists the columns scanJob reads, in order.
 const jobColumns = `id, title, company, location, url, description, posted_at, first_seen_at,
 	salary_min, salary_max, salary_currency, salary_period, salary_text, state, status, free_text, attempts,
-	requested_amount, requested_currency, tech_score, tech_reason, exp_score, exp_reason,
+	tech_score, tech_reason, exp_score, exp_reason,
 	domain_score, domain_reason, english_c1, notes, skip_reasons,
 	EXISTS(SELECT 1 FROM hidden_jobs h WHERE h.job_id=jobs.id)`
 
@@ -202,7 +198,7 @@ func scanJob(r rowScanner) (JobRow, error) {
 	var notes, skips string
 	err := r.Scan(&j.ID, &j.Title, &j.Company, &j.Location, &j.URL, &j.Description, &posted, &seen,
 		&j.Salary.Min, &j.Salary.Max, &j.Salary.Currency, &j.Salary.Period, &j.Salary.Text,
-		&j.State, &j.Status, &free, &j.Attempts, &j.RequestedAmount, &j.RequestedCurrency,
+		&j.State, &j.Status, &free, &j.Attempts,
 		&j.Tech.Score, &j.Tech.Reason, &j.Experience.Score, &j.Experience.Reason,
 		&j.Domain.Score, &j.Domain.Reason, &c1, &notes, &skips, &hidden)
 	if err != nil {

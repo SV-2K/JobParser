@@ -49,7 +49,7 @@ func TestHiddenPseudoStatusSelectsHiddenJobs(t *testing.T) {
 	fresh, _ := mustIngest(t, s, p("remoteok", "1", "Go Engineer", "Acme", "Remote"), true, t0)
 	applied, _ := mustIngest(t, s, p("remoteok", "2", "Java Engineer", "Acme", "Remote"), true, t0)
 	hidden, _ := mustIngest(t, s, p("remoteok", "3", "Rust Engineer", "Acme", "Remote"), true, t0)
-	if err := s.MarkApplied(ctx, applied, 0, ""); err != nil {
+	if err := s.MarkApplied(ctx, applied); err != nil {
 		t.Fatal(err)
 	}
 	if err := s.Hide(ctx, hidden, t0); err != nil {
