@@ -46,7 +46,7 @@
     <td>{{range $i, $s := .Sources}}{{if $i}}, {{end}}<a href="{{$s.URL}}" target="_blank" rel="noopener noreferrer">{{$s.Name}}</a>{{end}}</td>
     <td>{{.StatusLabel}}{{if .Asked}}<br><small>{{.Asked}}</small>{{end}}{{if .Hidden}}<br><small>Hidden</small>{{end}}</td>
     <td class="actions">
-      <a class="jp-btn primary" href="/jobs/{{.ID}}/open" target="_blank" rel="noopener">Open ↗</a>
+      <a class="jp-btn primary js-open" href="/jobs/{{.ID}}/open" target="_blank" rel="noopener">Open ↗</a>
       {{if .Applied}}<span class="jp-btn done">Applied ✓</span>
       {{else}}<button type="button" class="jp-btn js-applied">Applied</button>
       <form class="applied-form" method="post" action="/jobs/{{.ID}}/applied" hidden>

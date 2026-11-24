@@ -31,6 +31,7 @@ a { color:var(--accent); text-decoration:none; }
 .jp-dot { display:inline-block; width:7px; height:7px; border-radius:50%; background:var(--accent); margin-right:4px; }
 .jp-btn { display:inline-block; border:1px solid var(--border); border-radius:6px; padding:.15rem .5rem; font:inherit; font-size:.75rem; margin-right:.25rem; background:var(--bg-secondary); color:var(--text); white-space:nowrap; cursor:pointer; }
 .jp-btn.primary { background:var(--accent); border-color:var(--accent); color:#fff; }
+.jp-btn.primary.opened { background:#2e9d57; border-color:#2e9d57; }
 .jp-btn.done { border-color:#2e9d57; color:#2e9d57; cursor:default; }
 .jp-detail td { background:var(--bg-primary); font-size:.78rem; color:var(--text-secondary); }
 .jp-chip { display:inline-block; border-radius:10px; padding:.05rem .45rem; font-size:.72rem; margin-right:.25rem; background:var(--bg-tertiary); }
