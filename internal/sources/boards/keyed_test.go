@@ -104,6 +104,10 @@ func TestJoobleSince(t *testing.T) {
 	if b := rec.Requests()[0].Body; !strings.Contains(b, `"datecreatedfrom":"2026-11-13"`) {
 		t.Errorf("body = %s, want datecreatedfrom a day before since", b)
 	}
+	// On jooble.org (the US site) "remote" means US-only jobs.
+	if b := rec.Requests()[0].Body; !strings.Contains(b, `"location":"Europe"`) {
+		t.Errorf("body = %s, want location Europe", b)
+	}
 }
 
 func TestJooblePaging(t *testing.T) {
@@ -168,7 +172,7 @@ func TestSerpAPIFetch(t *testing.T) {
 	want := []job.Posting{
 		{Source: "serpapi", SourceJobID: "DsIep==", URL: "https://www.dice.com/job-detail/1",
 			ApplyURL: "https://www.dice.com/job-detail/1?utm_source=google",
-			Title:    "Golang Developer", Company: "Magicforce", Location: "Anywhere (remote)",
+			Title:    "Golang Developer", Company: "Magicforce", Location: "United States (remote)",
 			Description: "Build Go services", Salary: job.Salary{Text: "100K–200K a year"}},
 		{Source: "serpapi", SourceJobID: "not-base64!", URL: "https://cobalt.example/jobs/7",
 			Title: "Go Engineer", Company: "Cobalt", Location: "Belgrade, Serbia (remote)", Description: "Ship Go"},

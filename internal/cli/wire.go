@@ -99,7 +99,7 @@ func buildDeps(cfg *config.Config, sec config.Secrets, st *store.Store, profile 
 		CompanySeeds: cfg.Companies,
 		Discovery:    cfg.Discovery,
 		Filter:       filter.NewTitle(cfg.Filter.Include, cfg.Filter.Exclude),
-		Location:     filter.NewLocation(cfg.Filter.ExcludeLocations),
+		Location:     locationFilter(cfg.Filter),
 		Rater:        claudecli.New(cfg.LLM, filepath.Join(cfg.DataDir, "claude-work"), sec),
 		Profile:      profile,
 		Prefs:        rating.Prefs{HomeCountry: cfg.Person.HomeCountry, HomeCity: cfg.Person.HomeCity, Role: cfg.Person.Role},
@@ -108,4 +108,13 @@ func buildDeps(cfg *config.Config, sec config.Secrets, st *store.Store, profile 
 		Now:          time.Now,
 		WaitNetwork:  networkWait(cfg),
 	}, nil
+}
+
+// locationFilter builds the location filter from the filter config.
+func locationFilter(f config.Filter) *filter.Location {
+	l := filter.NewLocation(f.ExcludeLocations)
+	if f.ExcludeUSOnly {
+		l.ExcludeUSOnly()
+	}
+	return l
 }

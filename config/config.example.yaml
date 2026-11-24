@@ -41,6 +41,7 @@ filter:
   # spellings, including the "в Україні" case forms. Set [] to show every
   # location.
   # exclude_locations: [Ukraine, Україна, Kyiv, Київ, Lviv, Kharkiv, Odesa, ...]
+  # exclude_us_only: true       # hide jobs whose location names only US places
 
 server:
   addr: 127.0.0.1:8742          # must be loopback

@@ -341,7 +341,7 @@ func (r *runner) locationOK(p job.Posting) bool {
 	if !r.d.Location.Pass(p.Location) {
 		return false
 	}
-	return (p.Location != "" && !p.FreeText) || r.d.Location.Pass(p.Title)
+	return (p.Location != "" && !p.FreeText) || r.d.Location.PassTitle(p.Title)
 }
 
 // discover adds the careers pages on enabled ATS linked from a new passing job
