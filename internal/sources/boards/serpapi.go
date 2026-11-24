@@ -92,6 +92,12 @@ func (s serpAPI) posting(it serpAPIJob, now time.Time) job.Posting {
 		Location: strings.TrimSpace(it.Location), Description: strings.TrimSpace(it.Description),
 		PostedAt: relativeTime(it.Detected.PostedAt, now),
 	}
+	// Google Jobs' "Anywhere" means anywhere in the country the search runs
+	// from, and SerpApi searches from the US (Google Jobs returns nothing
+	// for a search from the user's country). So "Anywhere" is US-wide remote.
+	if strings.HasPrefix(strings.ToLower(p.Location), "anywhere") {
+		p.Location = "United States"
+	}
 	if it.Detected.WorkFromHome && !strings.Contains(strings.ToLower(p.Location), "remote") {
 		p.Location = strings.TrimSpace(p.Location + " (remote)")
 	}

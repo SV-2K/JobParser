@@ -93,6 +93,9 @@ func TestDefaultExcludesUkraine(t *testing.T) {
 			t.Errorf("filter.exclude_locations = %v, missing %q", cfg.Filter.ExcludeLocations, want)
 		}
 	}
+	if !cfg.Filter.ExcludeUSOnly {
+		t.Error("filter.exclude_us_only must default to true")
+	}
 }
 
 func TestLoadNetworkWait(t *testing.T) {

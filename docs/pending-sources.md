@@ -39,6 +39,9 @@ Connected (2026-11-15):
 
 - **Jooble** (`jooble_api_key`): board `jooble`, every 6h, up to 3 pages of
   100. The key's limit isn't published and the API doesn't report it.
+  The key works on jooble.org (the US site) only; rs./de./pl.jooble.org
+  answer 403. Its "remote" search returned US jobs, so since 2026-11-18 the
+  search location is "Europe" (about 150 Go jobs in European countries).
 - **SerpAPI / Google Jobs** (`serpapi_api_key`): board `serpapi`, every 8h
   (the minimum the config allows), two searches a run. The free plan is 250
   searches a month, so that uses about 180.

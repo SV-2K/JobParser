@@ -77,7 +77,7 @@ func TestSortStatusInWorkflowOrder(t *testing.T) {
 	if _, err := e.st.MarkViewed(context.Background(), viewed); err != nil {
 		t.Fatal(err)
 	}
-	if err := e.st.MarkApplied(context.Background(), applied, 0, ""); err != nil {
+	if err := e.st.MarkApplied(context.Background(), applied); err != nil {
 		t.Fatal(err)
 	}
 	all := "&status=new&status=viewed&status=applied"

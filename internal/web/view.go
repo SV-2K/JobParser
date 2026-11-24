@@ -103,7 +103,6 @@ type rowView struct {
 	IsNew       bool
 	StatusLabel string
 	Applied     bool
-	Asked       string
 	Sources     []sourceLink
 	Parts       []partView
 	Notes       []string
@@ -134,9 +133,6 @@ func buildRow(j store.JobRow, cfg *config.Config, now time.Time) rowView {
 	rv.StatusLabel = strings.ToUpper(j.Status[:1]) + j.Status[1:]
 	if rv.Applied {
 		rv.StatusLabel = "Applied ✓"
-		if j.RequestedAmount > 0 {
-			rv.Asked = "Asked: " + job.Salary{Min: j.RequestedAmount, Currency: j.RequestedCurrency}.Display()
-		}
 	}
 	rv.Sort = j.FirstSeenAt
 	if j.PostedKnown {

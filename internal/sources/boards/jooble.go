@@ -16,9 +16,13 @@ import (
 // Jooble search: 100 results a page, at most joobleMaxPages pages a run. After
 // the first run only postings created since a day before the last OK run are
 // asked for, which keeps the runs small.
+//
+// The API key works on jooble.org only, Jooble's US site (the country sites
+// answer 403). There "remote" means remote in the US, while "Europe" returns
+// jobs located in European countries ("United Kingdom", "Germany", "Europe").
 const (
 	joobleKeywords   = "golang"
-	joobleLocation   = "remote"
+	joobleLocation   = "Europe"
 	joobleMaxPages   = 3
 	joobleOnPage     = 100
 	joobleSinceSlack = 24 * time.Hour

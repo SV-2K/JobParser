@@ -63,6 +63,9 @@ type Filter struct {
 	// ExcludeLocations hides jobs whose location names any of these places
 	// (whole words, any case); such jobs are never rated.
 	ExcludeLocations []string `yaml:"exclude_locations"`
+	// ExcludeUSOnly hides jobs whose location names only US places
+	// ("Remote, United States", "Boston, MA, USA"); default true.
+	ExcludeUSOnly bool `yaml:"exclude_us_only"`
 }
 
 type Server struct {
@@ -131,7 +134,7 @@ func Default() Config {
 	boards := map[string]Board{}
 	for _, name := range []string{
 		"remoteok", "remotive", "jobicy", "himalayas", "workingnomads",
-		"arbeitnow", "landingjobs", "nofluffjobs", "hackernews", "themuse", "golangprojects",
+		"arbeitnow", "landingjobs", "nofluffjobs", "hackernews", "themuse", "golangprojects", "sobes",
 	} {
 		boards[name] = Board{Enabled: true, Interval: time.Hour}
 	}
@@ -178,6 +181,7 @@ func Default() Config {
 				"werkstudent", "hr", "finance", "legal",
 			},
 			ExcludeLocations: ukrainePlaces(),
+			ExcludeUSOnly:    true,
 		},
 		Server: Server{Addr: "127.0.0.1:8742"},
 		HTTP: HTTP{

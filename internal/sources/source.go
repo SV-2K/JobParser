@@ -100,6 +100,7 @@ var displayNames = map[string]string{
 	"nofluffjobs": "No Fluff Jobs", "hackernews": "Hacker News", "themuse": "The Muse",
 	"weworkremotely": "We Work Remotely", "jobspresso": "Jobspresso",
 	"golangprojects": "Golangprojects", "jooble": "Jooble", "serpapi": "Google Jobs",
+	"sobes":      "Sobes",
 	"greenhouse": "Greenhouse", "lever": "Lever", "ashby": "Ashby", "workable": "Workable",
 	"smartrecruiters": "SmartRecruiters", "recruitee": "Recruitee", "personio": "Personio",
 	"breezy": "Breezy", "workday": "Workday",

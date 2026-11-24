@@ -41,6 +41,7 @@ filter:
   # spellings, including the "в Україні" case forms. Set [] to show every
   # location.
   # exclude_locations: [Ukraine, Україна, Kyiv, Київ, Lviv, Kharkiv, Odesa, ...]
+  # exclude_us_only: true       # hide jobs whose location names only US places
 
 server:
   addr: 127.0.0.1:8742          # must be loopback
@@ -74,6 +75,7 @@ sources:
     golangprojects: {enabled: true, interval: 1h}  # reads each new job page for the full text
     jooble:        {enabled: true,  interval: 6h}   # needs jooble_api_key in the secrets file
     serpapi:       {enabled: true,  interval: 8h}   # Google Jobs; needs serpapi_api_key; minimum 8h (free plan: 250 searches/month)
+    sobes:         {enabled: true,  interval: 1h}   # sobes.tech Telegram jobs (unofficial API): remote Go, not RU/UA/BY/US
   rss:                          # matched by name; a new name is appended
     - {name: weworkremotely, url: "https://weworkremotely.com/categories/remote-back-end-programming-jobs.rss", enabled: true, interval: 1h, title_format: "company: title"}
     - {name: jobspresso,     url: "https://jobspresso.co/feed/?post_type=job_listing", enabled: true, interval: 1h, title_format: free_text}

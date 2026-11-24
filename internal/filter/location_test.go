@@ -36,3 +36,30 @@ func TestLocationEmptyListPassesAll(t *testing.T) {
 		}
 	}
 }
+
+func TestLocationExcludeUSOnly(t *testing.T) {
+	f := NewLocation([]string{"Kyiv"}).ExcludeUSOnly()
+	cases := []struct {
+		location string
+		want     bool
+	}{
+		{"Remote, United States", false},
+		{"Canada, United States", true},
+		{"Kyiv", false},
+		{"Belgrade, Serbia", true},
+	}
+	for _, tc := range cases {
+		if got := f.Pass(tc.location); got != tc.want {
+			t.Errorf("Pass(%q) = %v, want %v", tc.location, got, tc.want)
+		}
+	}
+	if !f.PassTitle("Go Engineer, Washington Post") {
+		t.Error("PassTitle must not apply the US-only check")
+	}
+	if f.PassTitle("Go Engineer, Kyiv") {
+		t.Error("PassTitle must apply the exclude list")
+	}
+	if !NewLocation(nil).Pass("Remote, United States") {
+		t.Error("the US-only check must be off unless ExcludeUSOnly is called")
+	}
+}
