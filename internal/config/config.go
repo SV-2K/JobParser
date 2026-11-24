@@ -134,7 +134,7 @@ func Default() Config {
 	boards := map[string]Board{}
 	for _, name := range []string{
 		"remoteok", "remotive", "jobicy", "himalayas", "workingnomads",
-		"arbeitnow", "landingjobs", "nofluffjobs", "hackernews", "themuse", "golangprojects",
+		"arbeitnow", "landingjobs", "nofluffjobs", "hackernews", "themuse", "golangprojects", "sobes",
 	} {
 		boards[name] = Board{Enabled: true, Interval: time.Hour}
 	}

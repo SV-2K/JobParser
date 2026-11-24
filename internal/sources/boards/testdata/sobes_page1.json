@@ -1,0 +1,4 @@
+{"vacancies":[
+ {"id":"v1","url":"https://t.me/godevjob/101","title":"Senior Go Developer","company":"Acme","locations":["Berlin"],"countries":["DE"],"remoteRegions":["europe","emea"],"salaryFrom":6000,"salaryTo":8000,"salaryCurrency":"EUR","salaryPeriod":"month","postedAt":"2026-11-24 17:44:01+00","createdAt":"2026-11-24 18:35:50.407655+00"},
+ {"id":"v2","url":null,"title":"Platform Engineer","company":"Docplanner","locations":[],"countries":["PL"],"remoteRegions":[],"salaryFrom":null,"salaryTo":null,"salaryCurrency":null,"salaryPeriod":null,"postedAt":"2026-11-23 12:47:46+00","createdAt":"2026-11-24 10:00:00+00"}
+],"total":3,"page":1,"previousCursor":null,"nextCursor":"CUR1"}
